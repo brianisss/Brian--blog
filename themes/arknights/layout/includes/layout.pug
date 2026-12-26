@@ -47,6 +47,17 @@ html(lang=config.language theme-mode=htmlThemeMode)
   head
     include ./meta-data.pug
   body
+    #schale-boot-screen
+      .boot-content
+        .boot-title SCHALE
+        .boot-sub 未來機關
+        .boot-progress
+          span.boot-bar
+    script.
+      (function(){var b=document.getElementById('schale-boot-screen');var hide=false;
+      try{hide=localStorage.getItem('schale-style')==='arknights'||sessionStorage.getItem('schale-boot-played')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(!hide)sessionStorage.setItem('schale-boot-played','1');}catch(e){}
+      if(hide&&b)b.remove();})();
     if pjax
       .loading(style="opacity: 0;")
         .loadingBar.left

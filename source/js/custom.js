@@ -1,25 +1,17 @@
-/* 入場：簡短淡入，點擊跳過，同分頁只播一次 */
-(function createBootScreen() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    try { if (localStorage.getItem('schale-style') === 'arknights') return; } catch (e) {}
-    try {
-        if (sessionStorage.getItem('schale-boot-played')) return;
-        sessionStorage.setItem('schale-boot-played', '1');
-    } catch (e) {}
-    var boot = document.createElement('div');
-    boot.id = 'schale-boot-screen';
-    boot.innerHTML = '<div class="boot-content"><div class="boot-title">SCHALE</div>' +
-        '<div class="boot-sub">未來機關</div><div class="boot-progress"><span class="boot-bar"></span></div></div>';
-    document.body.appendChild(boot);
+/* 入場：元素已內嵌在 HTML 首屏，JS 只負責退場 */
+(function bootScreen() {
+    var boot = document.getElementById('schale-boot-screen');
+    if (!boot) return;
     var done = false;
     function finish() {
         if (done) return;
         done = true;
         boot.classList.add('boot-exit');
-        setTimeout(function () { boot.remove(); }, 450);
+        setTimeout(function () { boot.remove(); }, 650);
     }
     boot.addEventListener('click', finish);
-    setTimeout(finish, 1100);
+    setTimeout(finish, 1150);
+    setTimeout(finish, 3500);
 })();
 
 /* ========================================
@@ -103,7 +95,19 @@
 /* 雙風格切換：蔚藍檔案 (ba) / 明日方舟原版配色 (arknights) */
 window.StyleMode = (function () {
     function apply(style) {
+        document.documentElement.classList.add('style-transitioning');
+        setTimeout(function () { document.documentElement.classList.remove('style-transitioning'); }, 650);
         document.documentElement.setAttribute('data-style', style);
+        var menuMap = { 'Home': '首頁', 'Archives': '文章', 'Server': '伺服器' };
+        document.querySelectorAll('.navItemTitle').forEach(function (el) {
+            if (!el.dataset.baText) el.dataset.baText = el.textContent.trim();
+            el.textContent = style === 'arknights' ? (menuMap[el.dataset.baText] || el.dataset.baText) : el.dataset.baText;
+        });
+        var fav = document.querySelector('link[rel="icon"]');
+        if (fav) {
+            if (!fav.dataset.baHref) fav.dataset.baHref = fav.getAttribute('href');
+            fav.href = style === 'arknights' ? '/img/faction/1.png' : fav.dataset.baHref;
+        }
         var btn = document.getElementById('style-mode');
         if (btn) btn.textContent = style === 'arknights' ? '方舟' : 'BA';
         var orig = document.getElementById('ark-original-css');
