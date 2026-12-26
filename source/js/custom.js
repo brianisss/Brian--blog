@@ -137,7 +137,27 @@ window.StyleMode = (function () {
     apply(current());
     document.addEventListener('pjax:success', function () { apply(current()); });
     return {
-        toggle: function () { apply(current() === 'arknights' ? 'ba' : 'arknights'); }
+        toggle: function () {
+            var next = current() === 'arknights' ? 'ba' : 'arknights';
+            var fade = document.getElementById('style-fade');
+            if (!fade) {
+                fade = document.createElement('div');
+                fade.id = 'style-fade';
+                document.body.appendChild(fade);
+            }
+            if (fade.dataset.busy) return;
+            fade.dataset.busy = '1';
+            requestAnimationFrame(function () { fade.classList.add('on'); });
+            setTimeout(function () {
+                apply(next);
+                requestAnimationFrame(function () {
+                    setTimeout(function () {
+                        fade.classList.remove('on');
+                        setTimeout(function () { delete fade.dataset.busy; }, 550);
+                    }, 60);
+                });
+            }, 320);
+        }
     };
 })();
 

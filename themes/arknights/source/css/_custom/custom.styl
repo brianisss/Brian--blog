@@ -702,3 +702,15 @@ html.style-transitioning body *:not(canvas):not(#schale-boot-screen):not(#schale
 
 .server-page .sv-reveal.sv-anim
   transition opacity .7s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.22, 1, .36, 1)
+
+#style-fade
+  position fixed
+  inset 0
+  z-index 9998
+  background #0d1217
+  opacity 0
+  pointer-events none
+  transition opacity .32s cubic-bezier(.22, 1, .36, 1)
+  &.on
+    opacity 1
+    transition opacity .3s ease
