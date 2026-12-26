@@ -92,11 +92,18 @@ search:
   format: striptags
 
 # 背景音乐
+# playlist 有 2 首以上時隨機播放、播完自動換下一首（不連續重複同一首），
+# loop 表示整份清單播完後繼續循環。新增歌曲：mp3 放 source/audio/，
+# 再往 playlist 加一行「- /audio/檔名.mp3」即可；playlist 留空則只播 src。
 bgm:
   enable: true
   autoplay: false
   loop: true
   src: /audio/title1.mp3
+  playlist:
+    - /audio/title1.mp3
+    - /audio/title2.mp3
+    - /audio/title3.mp3
 
 # Vercount
 # 详见 https://vercount.one/

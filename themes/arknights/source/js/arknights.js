@@ -1,24 +1,44 @@
 "use strict";
-// ===== BGM 多首播放清單 =====
-var BGM_SONGS = [
-    "/audio/title1.mp3",
-    "/audio/title2.mp3",
-    "/audio/title3.mp3"
-];
-var bgmIndex = 0;
+// 注意：arknights.js 為手動修改版（tsc 編譯目前失敗），勿用 tsc 重新產生覆蓋，
+// 否則 BGM 隨機播放等手改內容會遺失。.ts 原始檔與本檔目前不同步。
+// ===== BGM 隨機播放清單 =====
+// 歌單來自 _config.arknights.yml 的 bgm.playlist（經 layout.pug 注入全域 config），
+// 沒設定時退回單首 bgm.src。隨機挑歌且不連續重複同一首。
+function _bgmSongs() {
+    var bgmCfg = (typeof config !== "undefined" && config.bgm) ? config.bgm : {};
+    if (Array.isArray(bgmCfg.playlist) && bgmCfg.playlist.length > 0) return bgmCfg.playlist;
+    return bgmCfg.src ? [bgmCfg.src] : [];
+}
+var bgmIndex = -1;
 
-// 頁面載入後初始化 BGM 多首播放
+function _bgmPickNext(songs) {
+    if (songs.length === 1) return 0;
+    var idx;
+    do { idx = Math.floor(Math.random() * songs.length); } while (idx === bgmIndex);
+    return idx;
+}
+
+function _bgmPlayNext(bgm, songs) {
+    bgmIndex = _bgmPickNext(songs);
+    bgm.src = songs[bgmIndex];
+    var p = bgm.play();
+    if (p && p.catch) p.catch(function() {});
+}
+
+// 頁面載入後初始化 BGM 隨機播放
 function _initBgmPlaylist() {
     var bgm = document.getElementById('bgm');
     if (!bgm) return;
-    if (BGM_SONGS.length > 1) {
-        bgm.src = BGM_SONGS[0];
-        bgmIndex = 0;
-        bgm.onended = function() {
-            bgmIndex = (bgmIndex + 1) % BGM_SONGS.length;
-            bgm.src = BGM_SONGS[bgmIndex];
-            bgm.play().catch(function() {});
-        };
+    var songs = _bgmSongs();
+    if (songs.length > 1) {
+        // 多首時靠 ended 換歌，audio 不能有 loop 屬性（bottom-btn.pug 已處理，這裡再保險移除）
+        bgm.removeAttribute('loop');
+        bgm.loop = false;
+        if (bgmIndex < 0 || bgm.paused) {
+            bgmIndex = _bgmPickNext(songs);
+            bgm.src = songs[bgmIndex];
+        }
+        bgm.onended = function() { _bgmPlayNext(bgm, songs); };
     }
 }
 
@@ -36,25 +56,17 @@ function BgmControl() {
     var control = document.getElementById("bgm-control");
     if (!bgm) return;
     if (bgm.paused) {
-        // 清除舊監聽器避免重複綁定
-        bgm.onended = null;
-        bgm.play().catch(function() {});
-        // 播放時重新綁定 ended
-        if (BGM_SONGS.length > 1) {
-            var _idx = bgmIndex;
-            bgm.onended = function() {
-                _idx = (_idx + 1) % BGM_SONGS.length;
-                bgmIndex = _idx;
-                bgm.src = BGM_SONGS[_idx];
-                bgm.play().catch(function() {});
-            };
+        var songs = _bgmSongs();
+        if (songs.length > 1) {
+            bgm.onended = function() { _bgmPlayNext(bgm, songs); };
         }
+        var p = bgm.play();
+        if (p && p.catch) p.catch(function() {});
         control.setAttribute("fill", "#18d1ff");
         control.style.transform = "scaleY(1)";
     }
     else {
         bgm.pause();
-        bgm.onended = null;
         control.setAttribute("fill", "currentColor");
         control.style.transform = "scaleY(.5)";
     }

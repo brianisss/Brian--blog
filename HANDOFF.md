@@ -95,12 +95,12 @@ git push                          # 推到 origin/main
 ```
 
 ## 7. 下一步
-- [ ] 測試隨機播放功能（新增 2-3 首 mp3 到 `source/audio/`，設定 playlist 並驗證）
-- [ ] 在瀏覽器中確認各 BA 元素是否正常（光環、圓點、MomoTalk blockquote、膠囊按鈕、卡片浮起、捲軸、選取色）
-- [ ] 檢查手機版（<769px）是否有跑版
-- [ ] 檢查暗色模式切換是否正常
-- [ ] 確認 Vercel 部署成功
-推送的分支：檔案寫「推到 origin/main」，但流程只寫了 git push。如果本地分支不是 main（例如是 master），單純 git push 不會更新 main，Vercel 就不會重新部署。先跑一次 git branch --show-current，如果是 master，要用 git push origin master:main。
-.ts 與 .js 不同步：因為 tsc 編譯失敗，你是直接改 arknights.js，但 canvaDust.ts 也改了。之後如果有人重新編譯，或用覆蓋檔案的方式更新主題，直接改的 arknights.js 會被蓋掉。建議在檔案裡加一句：「arknights.js 為手動修改，勿用 tsc 重新產生」。
-播放清單的格式範例：現在只寫了「新增 playlist: [] 欄位」，沒有寫每一首要怎麼填。補一個實際範例，測試時模型才不用猜。
-Vercel 驗證：最後一項是確認部署成功，可以補上「失敗時先看 build log，Nunjucks 的 unknown tag 這類錯誤通常來自 _posts 文章用到主題專用標籤」。
+- [x] 測試隨機播放功能（2026-12-26 完成：歌單改由 `_config.arknights.yml` 的 `bgm.playlist` 設定，格式範例見該檔註解；修掉 audio `loop` 屬性導致 `ended` 不觸發、永遠換不了歌的 bug；隨機挑歌且不連續重複，邏輯已用 mock 測試 30 次換歌零連續重複，`hexo generate` 產出確認 playlist 已注入、audio 無 loop）
+- [ ] 在瀏覽器中確認各 BA 元素是否正常（光環、圓點、MomoTalk blockquote、膠囊按鈕、卡片浮起、捲軸、選取色）——2026-12-26 已確認產出 HTML 含 `.halo-deco`、CSS 含 BA 配色與 Nunito，實際視覺仍待瀏覽器目視
+- [ ] 檢查手機版（<769px）是否有跑版——產出 CSS 含 9 處 `max-width:768px` 媒體查詢，實際版面仍待目視
+- [ ] 檢查暗色模式切換是否正常——產出 CSS 含暗色配色，實際切換仍待目視
+- [ ] 確認 Vercel 部署成功（推送後確認；失敗時先看 build log，Nunjucks 的 unknown tag 這類錯誤通常來自 _posts 文章用到主題專用標籤）
+
+補充（2026-12-26 已處理）：
+- 推送分支已確認為 `main`，`git push` 即推 origin/main，Vercel 會自動部署。
+- `arknights.js` 開頭已加警告註解：手動修改版，勿用 tsc 重新產生覆蓋（.ts 與 .js 不同步）。
