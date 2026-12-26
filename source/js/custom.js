@@ -205,7 +205,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         });
         scene.addEventListener('pointermove', function (e) {
             if (!dragging) return;
-            var z = Math.max(-70, Math.min(-8, rotZ + (e.clientX - startX) * 0.25));
+            var z = Math.max(-56, Math.min(-20, rotZ + (e.clientX - startX) * 0.25));
             world.style.transform = 'rotateX(57deg) rotateZ(' + z + 'deg)';
             world.dataset.rotZ = z;
         });
