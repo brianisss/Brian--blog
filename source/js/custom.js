@@ -1,6 +1,7 @@
 /* 入場：簡短淡入，點擊跳過，同分頁只播一次 */
 (function createBootScreen() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try { if (localStorage.getItem('schale-style') === 'arknights') return; } catch (e) {}
     try {
         if (sessionStorage.getItem('schale-boot-played')) return;
         sessionStorage.setItem('schale-boot-played', '1');
@@ -105,6 +106,11 @@ window.StyleMode = (function () {
         document.documentElement.setAttribute('data-style', style);
         var btn = document.getElementById('style-mode');
         if (btn) btn.textContent = style === 'arknights' ? '方舟' : 'BA';
+        var orig = document.getElementById('ark-original-css');
+        if (orig) orig.disabled = style !== 'arknights';
+        document.querySelectorAll('#aside a[href*="hexo-theme-arknights"]').forEach(function (a) {
+            a.textContent = style === 'arknights' ? 'Arknights' : 'Blue Archive';
+        });
         try { localStorage.setItem('schale-style', style); } catch (e) {}
     }
     function current() {

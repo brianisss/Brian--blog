@@ -1,431 +1,433 @@
-/* A. 入場：簡短淡入 */
-#schale-boot-screen
-  position fixed
-  inset 0
-  z-index 9999
-  background #0d1217
-  display flex
-  align-items center
-  justify-content center
-  cursor pointer
-  transition opacity 0.45s ease
-  &.boot-exit
-    opacity 0
-    pointer-events none
-  .boot-content
-    text-align center
-    animation bootFadeUp 0.5s ease both
-  .boot-title
-    font-family 'Noto Serif TC', serif
-    font-weight 900
-    font-size 2.4rem
-    letter-spacing 0.34em
-    margin-right -0.34em
-    color #f2f4f6
-  .boot-sub
-    margin-top 8px
-    font-size 0.8rem
-    letter-spacing 0.5em
-    margin-right -0.5em
-    color #9aa3ad
-  .boot-progress
-    width 160px
-    height 1px
-    margin 26px auto 0
-    background rgba(255, 255, 255, 0.16)
-    overflow hidden
-    .boot-bar
-      display block
-      height 100%
-      width 0
-      background #86cdff
-      animation schaleBootBar 1s ease-out forwards
-
-@keyframes schaleBootBar
-  from
-    width 0
-  to
-    width 100%
-@keyframes bootFadeUp
-  from
-    opacity 0
-    transform translateY(10px)
-  to
-    opacity 1
-    transform translateY(0)
-
-@media (prefers-reduced-motion reduce)
+html:not([data-style=arknights])
+  /* A. 入場：簡短淡入 */
   #schale-boot-screen
-    display none !important
+    position fixed
+    inset 0
+    z-index 9999
+    background #0d1217
+    display flex
+    align-items center
+    justify-content center
+    cursor pointer
+    transition opacity 0.45s ease
+    &.boot-exit
+      opacity 0
+      pointer-events none
+    .boot-content
+      text-align center
+      animation bootFadeUp 0.5s ease both
+    .boot-title
+      font-family 'Noto Serif TC', serif
+      font-weight 900
+      font-size 2.4rem
+      letter-spacing 0.34em
+      margin-right -0.34em
+      color #f2f4f6
+    .boot-sub
+      margin-top 8px
+      font-size 0.8rem
+      letter-spacing 0.5em
+      margin-right -0.5em
+      color #9aa3ad
+    .boot-progress
+      width 160px
+      height 1px
+      margin 26px auto 0
+      background rgba(255, 255, 255, 0.16)
+      overflow hidden
+      .boot-bar
+        display block
+        height 100%
+        width 0
+        background #86cdff
+        animation schaleBootBar 1s ease-out forwards
 
-/* ========================================
-   B. 學園徽章式分類
-   ======================================== */
-.category-list-link
-  a
-    border-radius 999px !important
-    padding 6px 20px 6px 30px !important
+  @keyframes schaleBootBar
+    from
+      width 0
+    to
+      width 100%
+  @keyframes bootFadeUp
+    from
+      opacity 0
+      transform translateY(10px)
+    to
+      opacity 1
+      transform translateY(0)
+
+  @media (prefers-reduced-motion reduce)
+    #schale-boot-screen
+      display none !important
+
+  /* ========================================
+     B. 學園徽章式分類
+     ======================================== */
+  .category-list-link
+    a
+      border-radius 999px !important
+      padding 6px 20px 6px 30px !important
+      position relative
+      transition all 0.2s ease
+
+      &::before
+        content ''
+        display inline-block
+        width 8px
+        height 8px
+        border-radius 50%
+        margin-right 8px
+        margin-top 2px
+        vertical-align middle
+        flex-shrink 0
+        background #2b8fff
+
+      &:hover
+        background-color rgba(43, 143, 255, 0.15) !important
+        transform translateX(4px)
+
+  /* 根據分類連結中的關鍵字匹配 */
+  a[href*="abydos"]
+    &::before
+      background #e8b34b !important
+    background-color rgba(232, 179, 75, 0.15) !important
+    color #ffffff !important
+
+  a[href*="trinity"]
+    &::before
+      background #e8e4d8 !important
+    background-color rgba(232, 228, 216, 0.2) !important
+    color #2b3a4a !important
+
+  a[href*="gehenna"]
+    &::before
+      background #ff6b6b !important
+    background-color rgba(255, 107, 107, 0.15) !important
+    color #ffffff !important
+
+  a[href*="millennium"]
+    &::before
+      background #4ecdc4 !important
+    background-color rgba(78, 205, 196, 0.15) !important
+    color #ffffff !important
+
+  a[href*="hyakkiyako"]
+    &::before
+      background #a78bfa !important
+    background-color rgba(167, 139, 250, 0.15) !important
+    color #ffffff !important
+
+  a[href*="redwinter"]
+    &::before
+      background #c0392b !important
+    background-color rgba(192, 57, 43, 0.15) !important
+    color #ffffff !important
+
+  a[href*="arius"]
+    &::before
+      background #95a5a6 !important
+    background-color rgba(149, 165, 166, 0.15) !important
+    color #ffffff !important
+
+  /* ========================================
+     C. 側邊欄目錄 → 任務簡報面板
+     ======================================== */
+  #toc-div
+    background #ffffff !important
+    border-radius 16px !important
+    box-shadow 0 4px 20px rgba(43, 143, 255, 0.12) !important
+    padding 12px !important
+
+    .toc
+      counter-reset task-counter
+      padding 0 !important
+
+      .toc-item
+        counter-increment task-counter
+        position relative
+        padding-left 32px !important
+        margin-bottom 4px !important
+
+        &::before
+          content counter(task-counter, decimal-leading-zero)
+          position absolute
+          left 8px
+          top 2px
+          font-family 'JetBrains Mono', monospace
+          font-size 0.75rem
+          font-weight 700
+          color #2b8fff
+
+        .toc-link
+          border-left 3px solid transparent
+          padding-left 8px !important
+          transition all 0.2s ease
+
+          &:hover
+            border-left-color #2b8fff
+            background-color rgba(43, 143, 255, 0.05) !important
+
+      .active
+        background-color rgba(43, 143, 255, 0.08) !important
+        color #2b8fff !important
+        border-radius 8px !important
+
+        .toc-link
+          border-left-color #2b8fff !important
+          font-weight 700 !important
+
+        &::before
+          color #1a6fd4 !important
+
+  @media (max-width 768px)
+    #toc-div
+      background transparent !important
+      border-radius 0 !important
+      box-shadow none !important
+
+  /* ========================================
+     D. 文章頁「任務開始」標頭
+     ======================================== */
+  #post-title
     position relative
+    margin-bottom 16px !important
+
+    h1
+      font-weight 800 !important
+      letter-spacing -0.02em
+
+  #post-info
+    display flex
+    align-items center
+    gap 12px
+
+    time
+      background-color #2b3a4a !important
+      color #ffffff !important
+      font-family 'JetBrains Mono', monospace !important
+      padding 6px 14px !important
+      border-radius 6px !important
+      font-size 0.85rem !important
+      letter-spacing 0.05em
+
+      &::before
+        content 'MISSION //'
+        margin-right 6px
+        opacity 0.7
+        font-weight 700
+
+  #post-title::after
+    content ''
+    display block
+    width 120px
+    height 3px
+    background linear-gradient(90deg, #2b8fff, #ffd84d)
+    margin-top 12px
+    border-radius 2px
+
+  /* ========================================
+     E. BGM 播放器 UI
+     ======================================== */
+  #bgm-control
+    width 44px !important
+    height 44px !important
+    border-radius 50% !important
+    background #ffffff !important
+    box-shadow 0 2px 12px rgba(43, 143, 255, 0.25) !important
+    display flex !important
+    align-items center
+    justify-content center
+    transition all 0.3s ease
+    position relative
+
+    &:hover
+      transform scale(1.08)
+      box-shadow 0 4px 20px rgba(43, 143, 255, 0.35) !important
+
+  .bgm-waves
+    display none
+    position absolute
+    right -24px
+    top 50%
+    transform translateY(-50%)
+    gap 3px
+    align-items flex-end
+    height 16px
+
+    .wave-bar
+      width 3px
+      height 16px
+      background #2b8fff
+      border-radius 2px
+      transform-origin bottom
+      animation schaleWaveBar 0.8s ease-in-out infinite
+
+      &:nth-child(1)
+        animation-delay 0s
+
+      &:nth-child(2)
+        animation-delay 0.15s
+
+      &:nth-child(3)
+        animation-delay 0.3s
+
+  body.ba-playing
+    .bgm-waves
+      display flex
+
+  body:not(.ba-playing)
+    .bgm-waves .wave-bar
+      transform scaleY(0.2) !important
+      opacity 0.3 !important
+      animation none !important
+
+  @keyframes schaleWaveBar
+    0%, 100%
+      transform scaleY(0.3)
+      opacity 0.5
+    50%
+      transform scaleY(1)
+      opacity 1
+
+  /* ========================================
+     F. 分頁器 BA 化
+     ======================================== */
+  #paginator
+    margin-top 32px !important
+    padding 16px 0 !important
+    border-top 2px solid rgba(43, 143, 255, 0.2) !important
+
+    a, span
+      display inline-flex
+      align-items center
+      justify-content center
+      min-width 44px
+      height 44px
+      padding 0 16px
+      margin 0 4px
+      border-radius 999px !important
+      font-family 'Nunito', sans-serif
+      font-weight 700
+      font-size 0.9rem
+      transition all 0.2s ease
+      text-decoration none !important
+
+    a
+      background #ffffff !important
+      color #2b8fff !important
+      border 2px solid #2b8fff !important
+
+      &:hover
+        background #2b8fff !important
+        color #ffffff !important
+        transform translateY(-2px)
+        box-shadow 0 4px 12px rgba(43, 143, 255, 0.3) !important
+
+    .current
+      background #2b8fff !important
+      color #ffffff !important
+      border 2px solid #2b8fff !important
+      box-shadow 0 4px 12px rgba(43, 143, 255, 0.3) !important
+
+    .next::after
+      content '▲'
+      display inline-block
+      margin-left 4px
+
+    .previous::before
+      content '▼'
+      display inline-block
+      margin-right 4px
+
+  /* ========================================
+     G. 搜尋遮罩終端機風格
+     ======================================== */
+  .search-popup
+    background rgba(232, 244, 251, 0.85) !important
+    backdrop-filter blur(8px) !important
+    -webkit-backdrop-filter blur(8px) !important
+    border-radius 16px !important
+    box-shadow 0 8px 32px rgba(43, 143, 255, 0.15) !important
+
+  #search-header
+    input
+      background rgba(43, 143, 255, 0.05) !important
+      border 2px solid rgba(43, 143, 255, 0.2) !important
+      border-radius 12px !important
+      padding 12px 20px !important
+      transition all 0.2s ease
+      caret-color #2b8fff !important
+
+      &:focus
+        border-color #2b8fff !important
+        background rgba(43, 143, 255, 0.1) !important
+        box-shadow 0 0 0 3px rgba(43, 143, 255, 0.1) !important
+
+  .search-popup::before
+    content 'SEARCH // SCHALE DATABASE'
+    display block
+    text-align center
+    font-family 'JetBrains Mono', monospace
+    font-size 0.7rem
+    color #898989
+    letter-spacing 0.15em
+    margin-bottom 12px
+    font-weight 700
+
+  #search-result .search-result-item
     transition all 0.2s ease
+    position relative
+    padding-left 12px !important
 
     &::before
       content ''
-      display inline-block
-      width 8px
-      height 8px
-      border-radius 50%
-      margin-right 8px
-      margin-top 2px
-      vertical-align middle
-      flex-shrink 0
+      position absolute
+      left 0
+      top 0
+      width 0
+      height 100%
       background #2b8fff
+      transition width 0.2s ease
+      border-radius 2px
 
     &:hover
-      background-color rgba(43, 143, 255, 0.15) !important
-      transform translateX(4px)
-
-/* 根據分類連結中的關鍵字匹配 */
-a[href*="abydos"]
-  &::before
-    background #e8b34b !important
-  background-color rgba(232, 179, 75, 0.15) !important
-  color #ffffff !important
-
-a[href*="trinity"]
-  &::before
-    background #e8e4d8 !important
-  background-color rgba(232, 228, 216, 0.2) !important
-  color #2b3a4a !important
-
-a[href*="gehenna"]
-  &::before
-    background #ff6b6b !important
-  background-color rgba(255, 107, 107, 0.15) !important
-  color #ffffff !important
-
-a[href*="millennium"]
-  &::before
-    background #4ecdc4 !important
-  background-color rgba(78, 205, 196, 0.15) !important
-  color #ffffff !important
-
-a[href*="hyakkiyako"]
-  &::before
-    background #a78bfa !important
-  background-color rgba(167, 139, 250, 0.15) !important
-  color #ffffff !important
-
-a[href*="redwinter"]
-  &::before
-    background #c0392b !important
-  background-color rgba(192, 57, 43, 0.15) !important
-  color #ffffff !important
-
-a[href*="arius"]
-  &::before
-    background #95a5a6 !important
-  background-color rgba(149, 165, 166, 0.15) !important
-  color #ffffff !important
-
-/* ========================================
-   C. 側邊欄目錄 → 任務簡報面板
-   ======================================== */
-#toc-div
-  background #ffffff !important
-  border-radius 16px !important
-  box-shadow 0 4px 20px rgba(43, 143, 255, 0.12) !important
-  padding 12px !important
-
-  .toc
-    counter-reset task-counter
-    padding 0 !important
-
-    .toc-item
-      counter-increment task-counter
-      position relative
-      padding-left 32px !important
-      margin-bottom 4px !important
+      background rgba(43, 143, 255, 0.08) !important
 
       &::before
-        content counter(task-counter, decimal-leading-zero)
-        position absolute
-        left 8px
-        top 2px
-        font-family 'JetBrains Mono', monospace
-        font-size 0.75rem
-        font-weight 700
-        color #2b8fff
+        width 3px
 
-      .toc-link
-        border-left 3px solid transparent
-        padding-left 8px !important
-        transition all 0.2s ease
+  /* ========================================
+     H. 頁首選單 BA 化
+     ======================================== */
+  .navItemTitle
+    position relative
+    transition all 0.2s ease
 
-        &:hover
-          border-left-color #2b8fff
-          background-color rgba(43, 143, 255, 0.05) !important
+    &::after
+      content ''
+      position absolute
+      left 0
+      bottom -4px
+      width 100%
+      height 3px
+      background #2b8fff
+      transform scaleX(0)
+      transform-origin left
+      transition transform 0.2s ease
+      border-radius 2px
 
-    .active
-      background-color rgba(43, 143, 255, 0.08) !important
-      color #2b8fff !important
-      border-radius 8px !important
-
-      .toc-link
-        border-left-color #2b8fff !important
-        font-weight 700 !important
-
-      &::before
-        color #1a6fd4 !important
-
-@media (max-width 768px)
-  #toc-div
-    background transparent !important
-    border-radius 0 !important
-    box-shadow none !important
-
-/* ========================================
-   D. 文章頁「任務開始」標頭
-   ======================================== */
-#post-title
-  position relative
-  margin-bottom 16px !important
-
-  h1
+  .navItem.active .navItemTitle
     font-weight 800 !important
-    letter-spacing -0.02em
-
-#post-info
-  display flex
-  align-items center
-  gap 12px
-
-  time
-    background-color #2b3a4a !important
-    color #ffffff !important
-    font-family 'JetBrains Mono', monospace !important
-    padding 6px 14px !important
-    border-radius 6px !important
-    font-size 0.85rem !important
-    letter-spacing 0.05em
-
-    &::before
-      content 'MISSION //'
-      margin-right 6px
-      opacity 0.7
-      font-weight 700
-
-#post-title::after
-  content ''
-  display block
-  width 120px
-  height 3px
-  background linear-gradient(90deg, #2b8fff, #ffd84d)
-  margin-top 12px
-  border-radius 2px
-
-/* ========================================
-   E. BGM 播放器 UI
-   ======================================== */
-#bgm-control
-  width 44px !important
-  height 44px !important
-  border-radius 50% !important
-  background #ffffff !important
-  box-shadow 0 2px 12px rgba(43, 143, 255, 0.25) !important
-  display flex !important
-  align-items center
-  justify-content center
-  transition all 0.3s ease
-  position relative
-
-  &:hover
-    transform scale(1.08)
-    box-shadow 0 4px 20px rgba(43, 143, 255, 0.35) !important
-
-.bgm-waves
-  display none
-  position absolute
-  right -24px
-  top 50%
-  transform translateY(-50%)
-  gap 3px
-  align-items flex-end
-  height 16px
-
-  .wave-bar
-    width 3px
-    height 16px
-    background #2b8fff
-    border-radius 2px
-    transform-origin bottom
-    animation schaleWaveBar 0.8s ease-in-out infinite
-
-    &:nth-child(1)
-      animation-delay 0s
-
-    &:nth-child(2)
-      animation-delay 0.15s
-
-    &:nth-child(3)
-      animation-delay 0.3s
-
-body.ba-playing
-  .bgm-waves
-    display flex
-
-body:not(.ba-playing)
-  .bgm-waves .wave-bar
-    transform scaleY(0.2) !important
-    opacity 0.3 !important
-    animation none !important
-
-@keyframes schaleWaveBar
-  0%, 100%
-    transform scaleY(0.3)
-    opacity 0.5
-  50%
-    transform scaleY(1)
-    opacity 1
-
-/* ========================================
-   F. 分頁器 BA 化
-   ======================================== */
-#paginator
-  margin-top 32px !important
-  padding 16px 0 !important
-  border-top 2px solid rgba(43, 143, 255, 0.2) !important
-
-  a, span
-    display inline-flex
-    align-items center
-    justify-content center
-    min-width 44px
-    height 44px
-    padding 0 16px
-    margin 0 4px
-    border-radius 999px !important
-    font-family 'Nunito', sans-serif
-    font-weight 700
-    font-size 0.9rem
-    transition all 0.2s ease
-    text-decoration none !important
-
-  a
-    background #ffffff !important
     color #2b8fff !important
-    border 2px solid #2b8fff !important
 
-    &:hover
-      background #2b8fff !important
-      color #ffffff !important
-      transform translateY(-2px)
-      box-shadow 0 4px 12px rgba(43, 143, 255, 0.3) !important
+    &::after
+      transform scaleX(1) !important
 
-  .current
-    background #2b8fff !important
-    color #ffffff !important
-    border 2px solid #2b8fff !important
-    box-shadow 0 4px 12px rgba(43, 143, 255, 0.3) !important
-
-  .next::after
-    content '▲'
-    display inline-block
-    margin-left 4px
-
-  .previous::before
-    content '▼'
-    display inline-block
-    margin-right 4px
-
-/* ========================================
-   G. 搜尋遮罩終端機風格
-   ======================================== */
-.search-popup
-  background rgba(232, 244, 251, 0.85) !important
-  backdrop-filter blur(8px) !important
-  -webkit-backdrop-filter blur(8px) !important
-  border-radius 16px !important
-  box-shadow 0 8px 32px rgba(43, 143, 255, 0.15) !important
-
-#search-header
-  input
-    background rgba(43, 143, 255, 0.05) !important
-    border 2px solid rgba(43, 143, 255, 0.2) !important
-    border-radius 12px !important
-    padding 12px 20px !important
-    transition all 0.2s ease
-    caret-color #2b8fff !important
-
-    &:focus
-      border-color #2b8fff !important
-      background rgba(43, 143, 255, 0.1) !important
-      box-shadow 0 0 0 3px rgba(43, 143, 255, 0.1) !important
-
-.search-popup::before
-  content 'SEARCH // SCHALE DATABASE'
-  display block
-  text-align center
-  font-family 'JetBrains Mono', monospace
-  font-size 0.7rem
-  color #898989
-  letter-spacing 0.15em
-  margin-bottom 12px
-  font-weight 700
-
-#search-result .search-result-item
-  transition all 0.2s ease
-  position relative
-  padding-left 12px !important
-
-  &::before
-    content ''
-    position absolute
-    left 0
-    top 0
-    width 0
-    height 100%
-    background #2b8fff
-    transition width 0.2s ease
-    border-radius 2px
-
-  &:hover
-    background rgba(43, 143, 255, 0.08) !important
-
-    &::before
-      width 3px
-
-/* ========================================
-   H. 頁首選單 BA 化
-   ======================================== */
-.navItemTitle
-  position relative
-  transition all 0.2s ease
-
-  &::after
-    content ''
-    position absolute
-    left 0
-    bottom -4px
-    width 100%
-    height 3px
-    background #2b8fff
-    transform scaleX(0)
-    transform-origin left
-    transition transform 0.2s ease
-    border-radius 2px
-
-.navItem.active .navItemTitle
-  font-weight 800 !important
-  color #2b8fff !important
-
-  &::after
+  .navItem:hover .navItemTitle::after
     transform scaleX(1) !important
 
-.navItem:hover .navItemTitle::after
-  transform scaleX(1) !important
+  .navItem:hover .navItemTitle
+    color #2b8fff !important
 
-.navItem:hover .navItemTitle
-  color #2b8fff !important
 
 /* F. 首頁伺服器入口 + 介紹頁（編輯式排版，參考雲鎮工藝官網的克制風格） */
 .server-entry
@@ -652,3 +654,18 @@ html[data-style=arknights]
     .server-entry-kicker
     .server-entry-btn
       color #ffee22
+
+html[data-style=arknights]
+  --light-background url('/img/bk.jpg')
+  --dark-background url('https://ak.hypergryph.com/assets/index/images/ak/pc/bk.jpg')
+  .halo-deco
+  .server-entry
+  #bgm-control
+    display none
+  #description .miracle-tagline
+    font-family inherit
+    font-size inherit
+    line-height inherit
+  #description .miracle-tagline span
+    display inline
+    margin-right 0.35em
