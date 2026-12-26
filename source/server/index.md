@@ -7,7 +7,7 @@ date: 2026-12-26 14:45:00
 
 <section class="sv-hero sv-reveal">
   <div class="sv-hero-ring"></div>
-  <div class="sv-hero-cube"><span class="cube-face cube-top"></span><span class="cube-face cube-left"></span><span class="cube-face cube-right"></span></div>
+  <div class="sv-hero-cube"><svg class="mc-cube" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 96,27 50,50 4,27" fill="#62b84b"/><polygon points="4,27 50,50 50,97 4,74" fill="#8a5a33"/><polygon points="96,27 50,50 50,97 96,74" fill="#6e4525"/><polygon points="50,4 96,27 50,50 4,27" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/><g fill="rgba(255,255,255,.22)"><rect x="38" y="16" width="9" height="5"/><rect x="58" y="24" width="9" height="5"/><rect x="24" y="26" width="9" height="5"/></g><g fill="rgba(0,0,0,.2)"><rect x="14" y="44" width="8" height="8"/><rect x="30" y="62" width="8" height="8"/><rect x="62" y="58" width="8" height="8"/><rect x="76" y="40" width="8" height="8"/></g><polygon points="4,27 50,50 50,60 4,37" fill="#57a843"/><polygon points="96,27 50,50 50,60 96,37" fill="#4c9440"/></svg></div>
   <div class="sv-kicker">MINECRAFT JAVA · PAPER 1.21.11</div>
   <h2 class="sv-title">SCHALE 伺服器</h2>
   <p class="sv-sub">和朋友一起蓋、一起探險的私人世界。<br>白名單制，經 Tailscale 安全連入，不用裝任何模組，原版就能玩。</p>
@@ -15,6 +15,7 @@ date: 2026-12-26 14:45:00
     <code id="sv-addr-text">100.101.123.102</code>
     <button type="button" id="sv-copy-btn">複製地址</button>
   </div>
+  <div class="sv-stats"><div><strong>1.21.11</strong><span>Paper 核心</span></div><div><strong>2,000 格</strong><span>地圖預生成半徑</span></div><div><strong>每日</strong><span>自動備份 · 保留 7 份</span></div><div><strong>30 秒</strong><span>Discord 狀態更新</span></div></div>
   <div class="sv-note">即時在線狀態與玩家名單，看 Discord 面板最準（每 30 秒自動更新）。</div>
 </section>
 

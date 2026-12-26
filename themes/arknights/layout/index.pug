@@ -4,10 +4,7 @@ block content
   if page.current === 1
     a.server-entry(href=url_for('/server/'))
       .server-entry-glow
-      .server-entry-cube
-        span.cube-face.cube-top
-        span.cube-face.cube-left
-        span.cube-face.cube-right
+      .server-entry-cube!= '<svg class="mc-cube" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 96,27 50,50 4,27" fill="#62b84b"/><polygon points="4,27 50,50 50,97 4,74" fill="#8a5a33"/><polygon points="96,27 50,50 50,97 96,74" fill="#6e4525"/><polygon points="50,4 96,27 50,50 4,27" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/><g fill="rgba(255,255,255,.22)"><rect x="38" y="16" width="9" height="5"/><rect x="58" y="24" width="9" height="5"/><rect x="24" y="26" width="9" height="5"/></g><g fill="rgba(0,0,0,.2)"><rect x="14" y="44" width="8" height="8"/><rect x="30" y="62" width="8" height="8"/><rect x="62" y="58" width="8" height="8"/><rect x="76" y="40" width="8" height="8"/></g><polygon points="4,27 50,50 50,60 4,37" fill="#57a843"/><polygon points="96,27 50,50 50,60 96,37" fill="#4c9440"/></svg>'
       .server-entry-text
         .server-entry-kicker MINECRAFT SERVER
         .server-entry-title SCHALE 伺服器
