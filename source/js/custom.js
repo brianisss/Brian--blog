@@ -98,3 +98,21 @@
     }
     document.addEventListener('pjax:success', setup);
 })();
+
+/* 雙風格切換：蔚藍檔案 (ba) / 明日方舟原版配色 (arknights) */
+window.StyleMode = (function () {
+    function apply(style) {
+        document.documentElement.setAttribute('data-style', style);
+        var btn = document.getElementById('style-mode');
+        if (btn) btn.textContent = style === 'arknights' ? '方舟' : 'BA';
+        try { localStorage.setItem('schale-style', style); } catch (e) {}
+    }
+    function current() {
+        try { return localStorage.getItem('schale-style') || 'ba'; } catch (e) { return 'ba'; }
+    }
+    apply(current());
+    document.addEventListener('pjax:success', function () { apply(current()); });
+    return {
+        toggle: function () { apply(current() === 'arknights' ? 'ba' : 'arknights'); }
+    };
+})();

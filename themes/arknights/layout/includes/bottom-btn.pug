@@ -11,6 +11,7 @@
           span.tocBtnIconBar
     if theme.color !== 'dark-only' && theme.color !== 'light-only'
       a#color-mode.i-color(onClick="colorMode.change()" title=__('btn.colorMode'))
+    a#style-mode(onClick="StyleMode.toggle()" title="切換風格：蔚藍檔案 / 明日方舟" style="font-size:12px;font-weight:800;letter-spacing:.05em") BA
     if theme.bgm.enable
       a(onclick="BgmControl()" title=__('btn.bgm'))
         svg(id="bgm-control" viewBox="0 0 30 34" fill=theme.bgm.autoplay ? "#18d1ff" : "currentColor" style="width: 24px; transition: transform .3s;margin-top: 4px")

@@ -607,3 +607,48 @@ body:not(.ba-playing)
     opacity 1
     transform none
     transition none
+
+/* 雙風格：明日方舟原版配色（上游 hexo-theme-arknights 變數） */
+:root[theme-mode=light][data-style=arknights]
+  --theme-highlight #22bbff
+  --theme-subcolor #ffee22
+  --theme-stress #c0392b
+  --theme-bar-color-0 #ffee22
+  --theme-bar-color-1 rgba(255, 238, 34, 0.73)
+  --theme-bar-color-2 rgba(255, 238, 34, 0.53)
+  --theme-bar-color-3 rgba(255, 238, 34, 0.33)
+  --theme-background #f4f5f6
+  --theme-bg-trans0 rgba(244, 245, 246, 0.95)
+  --theme-bg-trans1 rgba(244, 245, 246, 0.8)
+  --theme-bg-trans2 rgba(244, 245, 246, 0.9)
+  --theme-bg-hover #ffffff
+  --theme-btn-bg #2a272d
+  --theme-border #ffee22
+
+:root[theme-mode=dark][data-style=arknights]
+  --theme-highlight #22bbff
+  --theme-subcolor #ffee22
+  --theme-stress #c0392b
+  --theme-bar-color-0 #ffee22
+  --theme-bar-color-1 rgba(255, 238, 34, 0.67)
+  --theme-bar-color-2 rgba(255, 238, 34, 0.27)
+  --theme-bar-color-3 rgba(255, 238, 34, 0.13)
+  --theme-background #141516
+  --theme-bg-trans0 rgba(20, 21, 22, 0.95)
+  --theme-bg-trans1 rgba(20, 21, 22, 0.8)
+  --theme-bg-trans2 rgba(50, 52, 54, 0.8)
+  --theme-bg-hover #000000
+  --theme-btn-bg #d4d8dd
+  --theme-border #ffee22
+
+html[data-style=arknights]
+  body
+    font-family 'Bender', 'Noto Sans TC', 'Microsoft YaHei', sans-serif
+  .halo-deco
+    display none
+  .server-entry
+    background #141516
+    border-color rgba(255, 238, 34, 0.4)
+    .server-entry-kicker
+    .server-entry-btn
+      color #ffee22
