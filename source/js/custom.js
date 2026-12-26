@@ -153,10 +153,10 @@ window.StyleMode = (function () {
                 requestAnimationFrame(function () {
                     setTimeout(function () {
                         fade.classList.remove('on');
-                        setTimeout(function () { delete fade.dataset.busy; }, 550);
+                        setTimeout(function () { delete fade.dataset.busy; }, 750);
                     }, 60);
                 });
-            }, 320);
+            }, 460);
         }
     };
 })();
