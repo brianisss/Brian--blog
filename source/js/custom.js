@@ -201,11 +201,11 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         g.font = '900 54px "Noto Serif TC", serif';
         g.fillText(text, 256, 66);
         g.fillStyle = color;
-        g.font = '500 30px "JetBrains Mono", monospace';
+        g.font = '500 36px "JetBrains Mono", monospace';
         g.fillText(sub, 256, 118);
         var tex = new THREE.CanvasTexture(c);
         var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-        sp.scale.set(2.6, 0.81, 1);
+        sp.scale.set(2.9, 0.91, 1);
         return sp;
     }
     function init() {
@@ -219,7 +219,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         el.appendChild(renderer.domElement);
         var scene = new THREE.Scene();
         var camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
-        camera.position.set(6.4, 3.4, 9.2);
+        camera.position.set(5.0, 2.6, 7.0);
         camera.lookAt(0.6, 0, 0);
         scene.add(new THREE.AmbientLight(0xffffff, 0.55));
         var key = new THREE.DirectionalLight(0xffffff, 0.9);
@@ -230,7 +230,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         var meshes = {};
         NODES.forEach(function (n) {
             var geo = new THREE.BoxGeometry(n.size[0], n.size[1], n.size[2]);
-            var mat = new THREE.MeshStandardMaterial({ color: 0x141b23, roughness: 0.35, metalness: 0.55, emissive: n.color, emissiveIntensity: 0.07 });
+            var mat = new THREE.MeshStandardMaterial({ color: 0x1b2634, roughness: 0.32, metalness: 0.5, emissive: n.color, emissiveIntensity: 0.16 });
             var mesh = new THREE.Mesh(geo, mat);
             mesh.position.set(n.x, n.y, 0);
             var edges = new THREE.LineSegments(
@@ -263,7 +263,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 });
                 Object.keys(meshes).forEach(function (id) {
                     var m = meshes[id], on = id === btn.dataset.arch;
-                    m.userData.mat.emissiveIntensity = on ? 0.45 : 0.07;
+                    m.userData.mat.emissiveIntensity = on ? 0.5 : 0.16;
                     m.userData.edges.material.opacity = on ? 1 : 0.75;
                     m.scale.setScalar(on ? 1.09 : 1);
                 });
