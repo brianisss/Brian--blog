@@ -108,10 +108,23 @@ window.StyleMode = (function () {
         if (btn) btn.textContent = style === 'arknights' ? '方舟' : 'BA';
         var orig = document.getElementById('ark-original-css');
         if (orig) orig.disabled = style !== 'arknights';
-        document.querySelectorAll('#aside a[href*="hexo-theme-arknights"]').forEach(function (a) {
+        document.querySelectorAll('aside a[href*="hexo-theme-arknights"]').forEach(function (a) {
             a.textContent = style === 'arknights' ? 'Arknights' : 'Blue Archive';
         });
         try { localStorage.setItem('schale-style', style); } catch (e) {}
+        var root = document.documentElement;
+        if (style === 'arknights') {
+            root.style.setProperty('--light-background', "url('/img/bk.jpg')");
+            root.style.setProperty('--dark-background', "url('https://ak.hypergryph.com/assets/index/images/ak/pc/bk.jpg')");
+        } else if (window.__restoreBackground) {
+            window.__restoreBackground();
+        }
+        document.querySelectorAll('aside img').forEach(function (img) {
+            if (!img.dataset.baSrc) img.dataset.baSrc = img.getAttribute('src');
+            img.src = style === 'arknights'
+                ? 'https://ak.hypergryph.com/assets/index/images/ak/pc/faction/1.png'
+                : img.dataset.baSrc;
+        });
     }
     function current() {
         try { return localStorage.getItem('schale-style') || 'ba'; } catch (e) { return 'ba'; }
