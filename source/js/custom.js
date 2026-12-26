@@ -229,7 +229,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         var scene = new THREE.Scene();
         var camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
         camera.position.set(5.0, 2.6, 7.0);
-        camera.lookAt(0.6, 0, 0);
+        camera.lookAt(1.15, 0, 0);
         scene.add(new THREE.AmbientLight(0xffffff, 0.55));
         var key = new THREE.DirectionalLight(0xffffff, 0.9);
         key.position.set(5, 8, 6); scene.add(key);
@@ -347,7 +347,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             dotGeo.attributes.position.needsUpdate = true;
             camera.position.x += ((5.0 + parX) - camera.position.x) * 0.04;
             camera.position.y += ((2.6 - parY) - camera.position.y) * 0.04;
-            camera.lookAt(0.6, 0, 0);
+            camera.lookAt(1.15, 0, 0);
             renderer.render(scene, camera);
         })();
     }
