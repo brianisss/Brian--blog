@@ -101,3 +101,53 @@
     bgm.addEventListener('play', toggleClass);
     bgm.addEventListener('pause', toggleClass);
 })();
+
+/* ========================================
+   F. 伺服器介紹頁：捲動進場動畫 + 複製地址
+   ======================================== */
+(function initServerPage() {
+    function setup() {
+        var items = document.querySelectorAll('.sv-reveal:not(.sv-in)');
+        if (items.length && 'IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry, i) {
+                    if (entry.isIntersecting) {
+                        entry.target.style.transitionDelay = (i * 90) + 'ms';
+                        entry.target.classList.add('sv-in');
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            items.forEach(function (el) { io.observe(el); });
+        } else {
+            items.forEach(function (el) { el.classList.add('sv-in'); });
+        }
+        var btn = document.getElementById('sv-copy-btn');
+        if (btn && !btn.dataset.bound) {
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', function () {
+                var addr = document.getElementById('sv-addr-text').textContent.trim();
+                function ok() {
+                    btn.textContent = '已複製 ✓';
+                    setTimeout(function () { btn.textContent = '複製地址'; }, 1600);
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(addr).then(ok).catch(function () {});
+                } else {
+                    var ta = document.createElement('textarea');
+                    ta.value = addr;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); ok(); } catch (e) {}
+                    ta.remove();
+                }
+            });
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup);
+    } else {
+        setup();
+    }
+    document.addEventListener('pjax:success', setup);
+})();

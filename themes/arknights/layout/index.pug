@@ -1,6 +1,20 @@
 extends includes/layout.pug
 
 block content
+  if page.current === 1
+    a.server-entry(href=url_for('/server/'))
+      .server-entry-glow
+      .server-entry-cube
+        span.cube-face.cube-top
+        span.cube-face.cube-left
+        span.cube-face.cube-right
+      .server-entry-text
+        .server-entry-kicker MINECRAFT SERVER
+        .server-entry-title SCHALE 伺服器
+        .server-entry-sub Paper 1.21.11 · 白名單制 · Discord Bot 面板管理
+      .server-entry-btn
+        span 進入介紹
+        span.server-entry-arrow →
   .posts
     include includes/recent-posts.pug
   #paginator!= paginator()
