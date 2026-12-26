@@ -54,6 +54,7 @@ date: 2026-12-26 14:45:00
   <div class="sv-rows">
     <div class="sv-row"><h3>Chunky</h3><p>地圖預生成。</p></div>
     <div class="sv-row"><h3>FastAsyncWorldEdit</h3><p>大型建築編輯。</p></div>
+    <div class="sv-row"><h3>TAB</h3><p>玩家列表即時顯示每個人延遲，表頭看在線人數與 TPS。</p></div>
   </div>
 </section>
 
@@ -66,7 +67,7 @@ date: 2026-12-26 14:45:00
       <button type="button" data-arch="player"><strong>玩家</strong><span>原版 Java 客戶端，填地址就能連。</span></button>
       <button type="button" data-arch="tailscale"><strong>Tailscale</strong><span>邀請制私人網路，外面掃不到這個伺服器。</span></button>
       <button type="button" data-arch="relay"><strong>中繼 CT 103</strong><span>跑在家裡 Proxmox 的小容器，把連線轉進伺服器。</span></button>
-      <button type="button" data-arch="paper"><strong>Paper 伺服器</strong><span>世界、Chunky 預生成地圖、FastAsyncWorldEdit 與白名單都在這層。</span></button>
+      <button type="button" data-arch="paper"><strong>Paper 伺服器 · LXC 105</strong><span>家裡 Proxmox 專用容器，視距 12、區網直連延遲個位數 ms。</span></button>
       <button type="button" data-arch="bot"><strong>Discord Bot</strong><span>LXC 104 上的面板：狀態、白名單申請、許願插件，每 30 秒更新。</span></button>
       <button type="button" data-arch="backup"><strong>每日備份</strong><span>每天凌晨打包三個世界與設定，保留最近 7 份。</span></button>
     </div>
