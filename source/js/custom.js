@@ -138,12 +138,22 @@ window.StyleMode = (function () {
 
 /* pjax 殘影清理：display:none 的子元素不會觸發 animationend，
    sideBySide 會永遠不移除舊內容，逾時強制清掉 */
-document.addEventListener('pjax:complete', function () {
-    setTimeout(function () {
-        document.querySelectorAll('article .js-Pjax-remove').forEach(function (el) { el.remove(); });
+function sweepPjaxGhosts() {
+    var now = Date.now();
+    document.querySelectorAll('article .js-Pjax-remove').forEach(function (el) {
+        if (!el.dataset.ghostSince) el.dataset.ghostSince = now;
+        else if (now - Number(el.dataset.ghostSince) > 700) el.remove();
+    });
+    if (!document.querySelector('article .js-Pjax-remove')) {
         document.querySelectorAll('article .pjax-in').forEach(function (el) {
             el.classList.remove('pjax-in', 'js-Pjax-add');
             el.removeAttribute('data-pjax-classes');
         });
-    }, 900);
-});
+    }
+    var btn = document.getElementById('style-mode');
+    var style = document.documentElement.getAttribute('data-style') || 'ba';
+    var want = style === 'arknights' ? '方舟' : 'BA';
+    if (btn && btn.textContent !== want) btn.textContent = want;
+}
+setInterval(sweepPjaxGhosts, 400);
+document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGhosts, 750); });
