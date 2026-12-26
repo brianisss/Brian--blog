@@ -100,6 +100,7 @@ window.StyleMode = (function () {
         document.documentElement.setAttribute('data-style', style);
         var menuMap = { 'Home': '首頁', 'Archives': '文章', 'Server': '伺服器' };
         document.querySelectorAll('.navItemTitle').forEach(function (el) {
+            if (el.children.length) return; // 搜尋框的 span 裡有 input，不可動 textContent
             if (!el.dataset.baText) el.dataset.baText = el.textContent.trim();
             el.textContent = style === 'arknights' ? (menuMap[el.dataset.baText] || el.dataset.baText) : el.dataset.baText;
         });
