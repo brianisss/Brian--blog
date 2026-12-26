@@ -1,42 +1,78 @@
 /* ========================================
-   A. SCHALE 開機載入畫面
+   A. SCHALE 入場動畫（開機序列）
+   SCHALE OS × Minecraft 伺服器 × Discord Bot
+   點擊可跳過；同一分頁只播一次；尊重 prefers-reduced-motion
    ======================================== */
 (function createBootScreen() {
-    // 尊重 prefers-reduced-motion
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+        if (sessionStorage.getItem('schale-boot-played')) return;
+        sessionStorage.setItem('schale-boot-played', '1');
+    } catch (e) { /* sessionStorage 不可用就照播 */ }
 
-    const boot = document.createElement('div');
+    var boot = document.createElement('div');
     boot.id = 'schale-boot-screen';
-    boot.innerHTML = `
-        <div class="boot-content">
-            <div class="boot-title">SCHALE OS</div>
-            <div class="boot-sub">Establishing secure connection<span class="boot-dots"><span>.</span><span>.</span><span>.</span></span></div>
-            <div class="boot-progress"><span class="boot-bar"></span></div>
-        </div>
-    `;
+    boot.innerHTML =
+        '<div class="boot-panel boot-panel-top"></div>' +
+        '<div class="boot-panel boot-panel-bottom"></div>' +
+        '<div class="boot-grid"></div>' +
+        '<div class="boot-scanline"></div>' +
+        '<div class="boot-content">' +
+            '<div class="boot-halo"><span class="halo-ring halo-ring-1"></span><span class="halo-ring halo-ring-2"></span>' +
+                '<div class="boot-cube"><span class="cube-face cube-top"></span><span class="cube-face cube-left"></span><span class="cube-face cube-right"></span></div>' +
+            '</div>' +
+            '<div class="boot-title" data-text="SCHALE">SCHALE</div>' +
+            '<div class="boot-tagline">未來機關 · Where All Miracles Begin</div>' +
+            '<div class="boot-log"></div>' +
+            '<div class="boot-progress"><span class="boot-bar"></span></div>' +
+            '<div class="boot-percent">0%</div>' +
+            '<div class="boot-skip">CLICK TO SKIP</div>' +
+        '</div>';
     document.body.appendChild(boot);
+    document.body.classList.add('boot-locked');
 
-    // 3 個圓點依序亮起
-    const dots = boot.querySelectorAll('.boot-dots span');
-    dots.forEach((d, i) => {
-        d.style.animation = `schaleBootDot 1s ease ${i * 0.4}s infinite`;
+    var lines = [
+        '> SCHALE OS v2.0 ............ OK',
+        '> Minecraft server ........... ONLINE',
+        '> Discord bot ................ CONNECTED',
+        '> BGM playlist ............... LOADED',
+        '> Welcome back, Sensei.'
+    ];
+    var logEl = boot.querySelector('.boot-log');
+    var barEl = boot.querySelector('.boot-bar');
+    var pctEl = boot.querySelector('.boot-percent');
+    var total = 2100, start = null, done = false;
+
+    lines.forEach(function (line, i) {
+        setTimeout(function () {
+            if (done) return;
+            var div = document.createElement('div');
+            div.className = 'boot-log-line' + (i === lines.length - 1 ? ' boot-log-final' : '');
+            div.textContent = line;
+            logEl.appendChild(div);
+        }, 250 + i * 340);
     });
 
-    // window load 後淡出
-    window.addEventListener('load', function () {
-        setTimeout(() => {
-            boot.style.opacity = '0';
-            setTimeout(() => boot.remove(), 500);
-        }, 500);
-    });
+    function tick(ts) {
+        if (done) return;
+        if (!start) start = ts;
+        var p = Math.min(100, Math.round((ts - start) / total * 100));
+        barEl.style.width = p + '%';
+        pctEl.textContent = p + '%';
+        if (p < 100) requestAnimationFrame(tick);
+        else finish();
+    }
+    requestAnimationFrame(tick);
 
-    // 保險：1.5 秒強制移除
-    setTimeout(() => {
-        if (boot.parentNode) {
-            boot.style.opacity = '0';
-            setTimeout(() => boot.remove(), 500);
-        }
-    }, 1500);
+    function finish() {
+        if (done) return;
+        done = true;
+        boot.classList.add('boot-exit');
+        document.body.classList.remove('boot-locked');
+        setTimeout(function () { boot.remove(); }, 900);
+    }
+    boot.addEventListener('click', finish);
+    setTimeout(finish, 4000); // 保險
 })();
 
 /* ========================================

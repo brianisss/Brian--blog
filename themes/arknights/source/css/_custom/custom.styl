@@ -1,75 +1,282 @@
 /* ========================================
-   A. SCHALE 開機載入畫面樣式
+   A. SCHALE 入場動畫（開機序列）
+   深色電影感 + 光環雙環 + MC 方塊 + 開機日誌 + 上下門板開啟
    ======================================== */
+body.boot-locked
+  overflow hidden
+
 #schale-boot-screen
   position fixed
   inset 0
   z-index 9999
-  background #ffffff
-  display flex
-  align-items center
-  justify-content center
-  transition opacity 0.5s ease
-  pointer-events all
+  overflow hidden
+  cursor pointer
+  font-family 'Nunito', 'Noto Sans TC', sans-serif
+
+  .boot-panel
+    position absolute
+    left 0
+    width 100%
+    height 50.5%
+    background linear-gradient(180deg, #0d1b2a 0%, #12283f 100%)
+    transition transform 0.8s cubic-bezier(0.76, 0, 0.24, 1)
+    z-index 1
+  .boot-panel-top
+    top 0
+    border-bottom 2px solid rgba(43, 143, 255, 0.8)
+    box-shadow 0 2px 24px rgba(43, 143, 255, 0.55)
+  .boot-panel-bottom
+    bottom 0
+    background linear-gradient(0deg, #0d1b2a 0%, #12283f 100%)
+    border-top 2px solid rgba(43, 143, 255, 0.8)
+    box-shadow 0 -2px 24px rgba(43, 143, 255, 0.55)
+
+  .boot-grid
+    position absolute
+    inset 0
+    z-index 2
+    background-image linear-gradient(rgba(43, 143, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(43, 143, 255, 0.07) 1px, transparent 1px)
+    background-size 44px 44px
+    mask-image radial-gradient(ellipse at center, black 30%, transparent 75%)
+    -webkit-mask-image radial-gradient(ellipse at center, black 30%, transparent 75%)
+    transition opacity 0.4s ease
+
+  .boot-scanline
+    position absolute
+    left 0
+    width 100%
+    height 120px
+    z-index 2
+    background linear-gradient(180deg, transparent, rgba(43, 143, 255, 0.14), transparent)
+    animation bootScan 2.1s linear forwards
+    pointer-events none
 
   .boot-content
+    position relative
+    z-index 3
+    height 100%
+    display flex
+    flex-direction column
+    align-items center
+    justify-content center
     text-align center
+    padding 24px
+    transition opacity 0.35s ease, transform 0.35s ease
 
-    .boot-title
-      font-family 'Nunito', sans-serif
-      font-weight 900
-      font-size 3rem
+  .boot-halo
+    position relative
+    width 150px
+    height 150px
+    margin-bottom 8px
+    animation bootHaloIn 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both
+    .halo-ring
+      position absolute
+      border-radius 50%
+      border 3px solid transparent
+    .halo-ring-1
+      inset 0
+      border-top-color #2b8fff
+      border-right-color rgba(43, 143, 255, 0.35)
+      filter drop-shadow(0 0 10px rgba(43, 143, 255, 0.9))
+      animation bootSpin 2.4s linear infinite
+    .halo-ring-2
+      inset 16px
+      border-bottom-color #ffd84d
+      border-left-color rgba(255, 216, 77, 0.35)
+      filter drop-shadow(0 0 8px rgba(255, 216, 77, 0.8))
+      animation bootSpinRev 1.8s linear infinite
+
+  .boot-cube
+    position absolute
+    top 50%
+    left 50%
+    width 44px
+    height 44px
+    transform translate(-50%, -50%)
+    animation bootCubeFloat 1.6s ease-in-out infinite
+    .cube-face
+      position absolute
+      width 44px
+      height 44px
+    .cube-top
+      background #5fbf4d
+      transform rotate(45deg) scaleY(0.58)
+      top -13px
+      box-shadow inset 0 0 0 3px rgba(0, 0, 0, 0.18)
+    .cube-left
+      background #8a5a33
+      transform skewY(30deg) scaleX(0.87)
+      transform-origin top right
+      top 13px
+      left -11px
+      width 22px
+      box-shadow inset 0 0 0 3px rgba(0, 0, 0, 0.22)
+    .cube-right
+      background #6e4525
+      transform skewY(-30deg) scaleX(0.87)
+      transform-origin top left
+      top 13px
+      right -11px
+      width 22px
+      box-shadow inset 0 0 0 3px rgba(0, 0, 0, 0.28)
+
+  .boot-title
+    position relative
+    font-weight 900
+    font-size clamp(2.6rem, 9vw, 4.2rem)
+    letter-spacing 0.42em
+    margin-right -0.42em
+    color #ffffff
+    text-shadow 0 0 18px rgba(43, 143, 255, 0.95), 0 0 46px rgba(43, 143, 255, 0.55)
+    animation bootTitleIn 0.8s cubic-bezier(0.2, 1.2, 0.3, 1) 0.15s both
+    &::before
+    &::after
+      content attr(data-text)
+      position absolute
+      inset 0
+      opacity 0
+    &::before
+      color #ff5c7a
+      animation bootGlitch 0.5s steps(2) 0.55s 2
+    &::after
       color #2b8fff
-      letter-spacing 0.5em
-      margin-bottom 1rem
+      animation bootGlitch 0.5s steps(2) 0.65s 2 reverse
 
-    .boot-sub
-      font-family 'JetBrains Mono', monospace
-      font-size 0.875rem
-      color #898989
-      letter-spacing 0.1em
-      margin-bottom 2rem
+  .boot-tagline
+    color #9fd0ff
+    letter-spacing 0.28em
+    font-size 0.85rem
+    margin 6px 0 22px
+    animation bootFadeUp 0.6s ease 0.45s both
 
-      .boot-dots
-        span
-          display inline-block
-          animation schaleBootDot 1.4s ease-in-out infinite
+  .boot-log
+    min-height 118px
+    font-family 'JetBrains Mono', monospace
+    font-size 0.82rem
+    line-height 1.75
+    color #7ee2a8
+    text-align left
+    .boot-log-line
+      animation bootLogIn 0.25s ease both
+      white-space nowrap
+    .boot-log-final
+      color #ffd84d
+      font-weight 700
 
-          &:nth-child(1)
-            animation-delay 0s
+  .boot-progress
+    width min(340px, 72vw)
+    height 4px
+    margin-top 18px
+    background rgba(255, 255, 255, 0.14)
+    border-radius 2px
+    overflow hidden
+    .boot-bar
+      display block
+      width 0
+      height 100%
+      border-radius 2px
+      background linear-gradient(90deg, #2b8fff, #ffd84d)
+      box-shadow 0 0 14px rgba(43, 143, 255, 0.9)
 
-          &:nth-child(2)
-            animation-delay 0.2s
+  .boot-percent
+    margin-top 10px
+    font-family 'JetBrains Mono', monospace
+    color #ffffff
+    letter-spacing 0.3em
+    font-size 0.9rem
 
-          &:nth-child(3)
-            animation-delay 0.4s
-
-    .boot-progress
-      width 200px
-      height 2px
-      background rgba(43, 143, 255, 0.1)
-      margin 0 auto
-      border-radius 1px
-      overflow hidden
-
-      .boot-bar
-        display block
-        width 0
-        height 100%
-        background #2b8fff
-        animation schaleBootBar 1.5s ease-out forwards
-
-@keyframes schaleBootDot
-  0%, 80%, 100%
-    opacity 0.3
-  40%
-    opacity 1
-
-@keyframes schaleBootBar
-  0%
-    width 0
-  100%
+  .boot-skip
+    position absolute
+    bottom 26px
+    left 0
     width 100%
+    color rgba(255, 255, 255, 0.45)
+    font-size 0.68rem
+    letter-spacing 0.4em
+    animation bootBlink 1.2s ease-in-out infinite
+
+  &.boot-exit
+    pointer-events none
+    .boot-content
+    .boot-grid
+    .boot-scanline
+      opacity 0
+    .boot-content
+      transform scale(1.06)
+    .boot-panel-top
+      transform translateY(-100%)
+    .boot-panel-bottom
+      transform translateY(100%)
+
+@keyframes bootSpin
+  to
+    transform rotate(360deg)
+@keyframes bootSpinRev
+  to
+    transform rotate(-360deg)
+@keyframes bootScan
+  from
+    top -120px
+  to
+    top 100%
+@keyframes bootHaloIn
+  from
+    opacity 0
+    transform scale(0.4) rotate(-40deg)
+  to
+    opacity 1
+    transform scale(1) rotate(0)
+@keyframes bootCubeFloat
+  0%, 100%
+    transform translate(-50%, -54%)
+  50%
+    transform translate(-50%, -44%)
+@keyframes bootTitleIn
+  from
+    opacity 0
+    letter-spacing 0.9em
+    filter blur(10px)
+  to
+    opacity 1
+    letter-spacing 0.42em
+    filter blur(0)
+@keyframes bootGlitch
+  0%
+    opacity 0.85
+    transform translate(-4px, 2px)
+  50%
+    opacity 0.85
+    transform translate(4px, -2px)
+  100%
+    opacity 0
+    transform translate(0, 0)
+@keyframes bootFadeUp
+  from
+    opacity 0
+    transform translateY(12px)
+  to
+    opacity 1
+    transform translateY(0)
+@keyframes bootLogIn
+  from
+    opacity 0
+    transform translateX(-10px)
+  to
+    opacity 1
+    transform translateX(0)
+@keyframes bootBlink
+  0%, 100%
+    opacity 0.35
+  50%
+    opacity 0.9
+
+@media (max-width 768px)
+  #schale-boot-screen
+    .boot-log
+      font-size 0.72rem
+    .boot-halo
+      width 120px
+      height 120px
 
 @media (prefers-reduced-motion reduce)
   #schale-boot-screen
