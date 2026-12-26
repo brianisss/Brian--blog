@@ -119,8 +119,8 @@ window.StyleMode = (function () {
         try { localStorage.setItem('schale-style', style); } catch (e) {}
         var root = document.documentElement;
         if (style === 'arknights') {
-            root.style.setProperty('--light-background', "url('/img/bk.jpg')");
-            root.style.setProperty('--dark-background', "url('https://ak.hypergryph.com/assets/index/images/ak/pc/bk.jpg')");
+            root.style.setProperty('--light-background', "url('https://media.prts.wiki/6/63/%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png')");
+            root.style.setProperty('--dark-background', "url('https://img.moegirl.org.cn/common/5/5e/Ak_bg_corridor.png')");
         } else if (window.__restoreBackground) {
             window.__restoreBackground();
         }

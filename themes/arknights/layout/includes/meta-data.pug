@@ -105,8 +105,8 @@ script.
     var __style = null;
     try { __style = window.localStorage.getItem('schale-style'); } catch (error) {}
     if (__style === 'arknights') {
-      root.style.setProperty('--light-background', "url('/img/bk.jpg')");
-      root.style.setProperty('--dark-background', "url('https://ak.hypergryph.com/assets/index/images/ak/pc/bk.jpg')");
+      root.style.setProperty('--light-background', "url('https://media.prts.wiki/6/63/%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png')");
+      root.style.setProperty('--dark-background', "url('https://img.moegirl.org.cn/common/5/5e/Ak_bg_corridor.png')");
     } else {
       setBackground(currentIndex);
     }
@@ -129,7 +129,7 @@ link(rel="preload", as="font", crossorigin="anonymous", href=url_for('font/JetBr
 link(rel="stylesheet", href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Nunito:wght@400;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap")
 script.
   try{document.documentElement.setAttribute("data-style",localStorage.getItem("schale-style")||"ba")}catch(e){}
-link(rel="stylesheet", href=url_for("css/arknights.css") + "?v=20261226n")
+link(rel="stylesheet", href=url_for("css/arknights.css") + "?v=20261226o")
 link#ark-original-css(rel="stylesheet", href=url_for("css/arknights-original.css") + "?v=1.15.0b")
 script.
   document.getElementById("ark-original-css").disabled=document.documentElement.getAttribute("data-style")!=="arknights";
