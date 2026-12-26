@@ -186,12 +186,12 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
 /* 架構圖：Three.js 等角插畫風（參考 Backend Atlas 的 toon shading + 描邊做法） */
 (function archDiagram() {
     var NODES = [
-        { id: 'player',    kind: 'monitor', label: '玩家',         sub: 'JAVA 1.21.11',        y: 2.7,  x: 0,   color: 0xf2f4f6 },
-        { id: 'tailscale', kind: 'ring',    label: 'Tailscale',    sub: '私人網路',             y: 1.35, x: 0,   color: 0x86cdff },
+        { id: 'player',    kind: 'monitor', label: '玩家',         sub: 'JAVA 1.21.11',        y: 3.0,  x: 0,   color: 0xf2f4f6 },
+        { id: 'tailscale', kind: 'ring',    label: 'Tailscale',    sub: '私人網路',             y: 1.5, x: 0,   color: 0x86cdff },
         { id: 'relay',     kind: 'rack',    label: '中繼 CT 103',  sub: '100.101.123.102',     y: 0,    x: 0,   color: 0xffd84d },
-        { id: 'paper',     kind: 'cube',    label: 'Paper 伺服器', sub: '世界 · 插件 · 白名單', y: -1.35, x: 0,  color: 0x5dbb63 },
-        { id: 'backup',    kind: 'cylinder',label: '每日備份',     sub: '保留最近 7 份',        y: -2.7, x: 0,   color: 0xb8c4d0 },
-        { id: 'bot',       kind: 'sphere',  label: 'Discord Bot',  sub: 'LXC 104 · 狀態面板',   y: -0.68, x: 3.2, color: 0x8b9cf9 }
+        { id: 'paper',     kind: 'cube',    label: 'Paper 伺服器', sub: '世界 · 插件 · 白名單', y: -1.5, x: 0,  color: 0x5dbb63 },
+        { id: 'backup',    kind: 'cylinder',label: '每日備份',     sub: '保留最近 7 份',        y: -3.0, x: 0,   color: 0xb8c4d0 },
+        { id: 'bot',       kind: 'sphere',  label: 'Discord Bot',  sub: 'LXC 104 · 狀態面板',   y: -0.75, x: 3.2, color: 0x8b9cf9 }
     ];
     var INTRO = {
         player: ['玩家', '原版 Java 1.21.11 客戶端，填上地址就能連，不用裝任何模組。'],
@@ -221,7 +221,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         g.font = '500 34px "JetBrains Mono", monospace';
         g.fillText(sub, 256, 120);
         var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
-        sp.scale.set(2.75, 0.86, 1);
+        sp.scale.set(2.35, 0.73, 1);
         return sp;
     }
     function init() {
@@ -239,7 +239,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         renderer.setSize(W, H);
         el.appendChild(renderer.domElement);
         var scene = new THREE.Scene();
-        var aspect = W / H, d = 4.6;
+        var aspect = W / H, d = 3.55;
         var camera = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 0.1, 100);
         camera.position.set(9, 7.5, 9);
         camera.lookAt(0.9, -0.1, 0);
@@ -298,7 +298,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         }
         var group = new THREE.Group(); scene.add(group);
         var grid = new THREE.GridHelper(15, 30, 0x33506e, 0x1a2836);
-        grid.position.y = -3.85;
+        grid.position.y = -4.2;
         grid.material.transparent = true; grid.material.opacity = 0.55;
         group.add(grid);
         var nodes = {};
@@ -308,7 +308,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             node.userData = { id: n.id, baseY: n.y, color: n.color };
             node.traverse(function (o) { o.userData.nodeId = n.id; });
             var label = makeLabel(n.label, n.sub, '#' + n.color.toString(16).padStart(6, '0'));
-            label.position.set(0, 0, 1.55);
+            label.position.set(0, 0, 1.4);
             node.add(label);
             group.add(node);
             nodes[n.id] = node;
