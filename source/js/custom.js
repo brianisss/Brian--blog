@@ -135,3 +135,15 @@ window.StyleMode = (function () {
         toggle: function () { apply(current() === 'arknights' ? 'ba' : 'arknights'); }
     };
 })();
+
+/* pjax 殘影清理：display:none 的子元素不會觸發 animationend，
+   sideBySide 會永遠不移除舊內容，逾時強制清掉 */
+document.addEventListener('pjax:complete', function () {
+    setTimeout(function () {
+        document.querySelectorAll('article .js-Pjax-remove').forEach(function (el) { el.remove(); });
+        document.querySelectorAll('article .pjax-in').forEach(function (el) {
+            el.classList.remove('pjax-in', 'js-Pjax-add');
+            el.removeAttribute('data-pjax-classes');
+        });
+    }, 900);
+});

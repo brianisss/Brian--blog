@@ -52,12 +52,12 @@
   pointer-events none
   position absolute!important
   will-change opacity, transform
-  animation .8s cubic-bezier(0.4, 0, 0.2, 1) pjax-animate-out
+  animation .45s ease pjax-animate-out forwards
 .pjax-in
   pointer-events none
   position absolute!important
   will-change opacity, transform
-  animation .8s cubic-bezier(0.4, 0, 0.2, 1) pjax-animate-in
+  animation .45s ease pjax-animate-in
 
 :is(#paginator, .bottom-btn):is(.pjax-in, .pjax-out)
   visibility hidden
