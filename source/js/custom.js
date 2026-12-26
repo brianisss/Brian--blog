@@ -237,6 +237,8 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(W, H);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         el.appendChild(renderer.domElement);
         var scene = new THREE.Scene();
         var aspect = W / H, d = 3.55;
@@ -244,8 +246,16 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         camera.position.set(9, 7.5, 9);
         camera.lookAt(0.9, -0.1, 0);
         scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-        var key = new THREE.DirectionalLight(0xffffff, 0.85);
-        key.position.set(5, 9, 6); scene.add(key);
+        var key = new THREE.DirectionalLight(0xfff2df, 0.95);
+        key.position.set(5, 9, 6);
+        key.castShadow = true;
+        key.shadow.mapSize.set(1024, 1024);
+        key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+        key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+        key.shadow.radius = 4;
+        scene.add(key);
+        var fill = new THREE.DirectionalLight(0x86cdff, 0.35);
+        fill.position.set(-6, 3, -4); scene.add(fill);
         var gradData = new Uint8Array([90, 170, 255]);
         var gradientMap = new THREE.DataTexture(gradData, 3, 1, THREE.LuminanceFormat);
         gradientMap.minFilter = gradientMap.magFilter = THREE.NearestFilter;
@@ -256,6 +266,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         }
         function part(geo, color, x, y, z) {
             var m = new THREE.Mesh(geo, toon(color));
+            m.castShadow = true;
             m.position.set(x || 0, y || 0, z || 0);
             var hull = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide }));
             hull.scale.setScalar(1.045);
@@ -301,6 +312,13 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         grid.position.y = -4.2;
         grid.material.transparent = true; grid.material.opacity = 0.55;
         group.add(grid);
+        var shadowPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(16, 16),
+            new THREE.ShadowMaterial({ opacity: 0.32 }));
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -4.18;
+        shadowPlane.receiveShadow = true;
+        group.add(shadowPlane);
         var nodes = {};
         NODES.forEach(function (n) {
             var node = buildNode(n);
@@ -342,6 +360,12 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             });
             Object.keys(nodes).forEach(function (mid) {
                 nodes[mid].scale.setScalar(mid === id ? 1.14 : 1);
+                nodes[mid].traverse(function (o) {
+                    if (o.isMesh && o.material && o.material.isMeshToonMaterial) {
+                        o.material.transparent = mid !== id;
+                        o.material.opacity = mid === id ? 1 : 0.45;
+                    }
+                });
             });
             ring.visible = true;
             ring.position.copy(nodes[id].position);
@@ -383,6 +407,8 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 .filter(function (h) { return h.object.type === 'Mesh'; });
             if (hits.length && hits[0].object.userData.nodeId) select(hits[0].object.userData.nodeId);
         });
+        camera.zoom = 0.82;
+        camera.updateProjectionMatrix();
         var clock = new THREE.Clock();
         (function animate() {
             if (!document.body.contains(el)) return;
@@ -406,6 +432,10 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 ring.position.y = nodes[selectedId].position.y - 0.85;
                 var pulse = 1 + Math.sin(t * 3) * 0.06;
                 ring.scale.set(pulse, pulse, 1);
+            }
+            if (camera.zoom < 1) {
+                camera.zoom += (1 - camera.zoom) * 0.035;
+                camera.updateProjectionMatrix();
             }
             renderer.render(scene, camera);
         })();
