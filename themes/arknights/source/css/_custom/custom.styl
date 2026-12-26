@@ -1,282 +1,58 @@
-/* ========================================
-   A. SCHALE 入場動畫（開機序列）
-   深色電影感 + 光環雙環 + MC 方塊 + 開機日誌 + 上下門板開啟
-   ======================================== */
-body.boot-locked
-  overflow hidden
-
+/* A. 入場：簡短淡入 */
 #schale-boot-screen
   position fixed
   inset 0
   z-index 9999
-  overflow hidden
+  background #0d1217
+  display flex
+  align-items center
+  justify-content center
   cursor pointer
-  font-family 'Nunito', 'Noto Sans TC', sans-serif
-
-  .boot-panel
-    position absolute
-    left 0
-    width 100%
-    height 50.5%
-    background linear-gradient(180deg, #0d1b2a 0%, #12283f 100%)
-    transition transform 0.8s cubic-bezier(0.76, 0, 0.24, 1)
-    z-index 1
-  .boot-panel-top
-    top 0
-    border-bottom 2px solid rgba(43, 143, 255, 0.8)
-    box-shadow 0 2px 24px rgba(43, 143, 255, 0.55)
-  .boot-panel-bottom
-    bottom 0
-    background linear-gradient(0deg, #0d1b2a 0%, #12283f 100%)
-    border-top 2px solid rgba(43, 143, 255, 0.8)
-    box-shadow 0 -2px 24px rgba(43, 143, 255, 0.55)
-
-  .boot-grid
-    position absolute
-    inset 0
-    z-index 2
-    background-image linear-gradient(rgba(43, 143, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(43, 143, 255, 0.07) 1px, transparent 1px)
-    background-size 44px 44px
-    mask-image radial-gradient(ellipse at center, black 30%, transparent 75%)
-    -webkit-mask-image radial-gradient(ellipse at center, black 30%, transparent 75%)
-    transition opacity 0.4s ease
-
-  .boot-scanline
-    position absolute
-    left 0
-    width 100%
-    height 120px
-    z-index 2
-    background linear-gradient(180deg, transparent, rgba(43, 143, 255, 0.14), transparent)
-    animation bootScan 2.1s linear forwards
+  transition opacity 0.45s ease
+  &.boot-exit
+    opacity 0
     pointer-events none
-
   .boot-content
-    position relative
-    z-index 3
-    height 100%
-    display flex
-    flex-direction column
-    align-items center
-    justify-content center
     text-align center
-    padding 24px
-    transition opacity 0.35s ease, transform 0.35s ease
-
-  .boot-halo
-    position relative
-    width 150px
-    height 150px
-    margin-bottom 8px
-    animation bootHaloIn 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both
-    .halo-ring
-      position absolute
-      border-radius 50%
-      border 3px solid transparent
-    .halo-ring-1
-      inset 0
-      border-top-color #2b8fff
-      border-right-color rgba(43, 143, 255, 0.35)
-      filter drop-shadow(0 0 10px rgba(43, 143, 255, 0.9))
-      animation bootSpin 2.4s linear infinite
-    .halo-ring-2
-      inset 16px
-      border-bottom-color #ffd84d
-      border-left-color rgba(255, 216, 77, 0.35)
-      filter drop-shadow(0 0 8px rgba(255, 216, 77, 0.8))
-      animation bootSpinRev 1.8s linear infinite
-
-  .boot-cube
-    position absolute
-    top 50%
-    left 50%
-    width 44px
-    height 44px
-    transform translate(-50%, -50%)
-    animation bootCubeFloat 1.6s ease-in-out infinite
-    .cube-face
-      position absolute
-      width 44px
-      height 44px
-    .cube-top
-      background #5fbf4d
-      transform rotate(45deg) scaleY(0.58)
-      top -13px
-      box-shadow inset 0 0 0 3px rgba(0, 0, 0, 0.18)
-    .cube-left
-      background #8a5a33
-      transform skewY(30deg) scaleX(0.87)
-      transform-origin top right
-      top 13px
-      left -11px
-      width 22px
-      box-shadow inset 0 0 0 3px rgba(0, 0, 0, 0.22)
-    .cube-right
-      background #6e4525
-      transform skewY(-30deg) scaleX(0.87)
-      transform-origin top left
-      top 13px
-      right -11px
-      width 22px
-      box-shadow inset 0 0 0 3px rgba(0, 0, 0, 0.28)
-
+    animation bootFadeUp 0.5s ease both
   .boot-title
-    position relative
+    font-family 'Noto Serif TC', serif
     font-weight 900
-    font-size clamp(2.6rem, 9vw, 4.2rem)
-    letter-spacing 0.42em
-    margin-right -0.42em
-    color #ffffff
-    text-shadow 0 0 18px rgba(43, 143, 255, 0.95), 0 0 46px rgba(43, 143, 255, 0.55)
-    animation bootTitleIn 0.8s cubic-bezier(0.2, 1.2, 0.3, 1) 0.15s both
-    &::before
-    &::after
-      content attr(data-text)
-      position absolute
-      inset 0
-      opacity 0
-    &::before
-      color #ff5c7a
-      animation bootGlitch 0.5s steps(2) 0.55s 2
-    &::after
-      color #2b8fff
-      animation bootGlitch 0.5s steps(2) 0.65s 2 reverse
-
-  .boot-tagline
-    color #9fd0ff
-    letter-spacing 0.28em
-    font-size 0.85rem
-    margin 6px 0 22px
-    animation bootFadeUp 0.6s ease 0.45s both
-
-  .boot-log
-    min-height 118px
-    font-family 'JetBrains Mono', monospace
-    font-size 0.82rem
-    line-height 1.75
-    color #7ee2a8
-    text-align left
-    .boot-log-line
-      animation bootLogIn 0.25s ease both
-      white-space nowrap
-    .boot-log-final
-      color #ffd84d
-      font-weight 700
-
+    font-size 2.4rem
+    letter-spacing 0.34em
+    margin-right -0.34em
+    color #f2f4f6
+  .boot-sub
+    margin-top 8px
+    font-size 0.8rem
+    letter-spacing 0.5em
+    margin-right -0.5em
+    color #9aa3ad
   .boot-progress
-    width min(340px, 72vw)
-    height 4px
-    margin-top 18px
-    background rgba(255, 255, 255, 0.14)
-    border-radius 2px
+    width 160px
+    height 1px
+    margin 26px auto 0
+    background rgba(255, 255, 255, 0.16)
     overflow hidden
     .boot-bar
       display block
-      width 0
       height 100%
-      border-radius 2px
-      background linear-gradient(90deg, #2b8fff, #ffd84d)
-      box-shadow 0 0 14px rgba(43, 143, 255, 0.9)
+      width 0
+      background #86cdff
+      animation schaleBootBar 1s ease-out forwards
 
-  .boot-percent
-    margin-top 10px
-    font-family 'JetBrains Mono', monospace
-    color #ffffff
-    letter-spacing 0.3em
-    font-size 0.9rem
-
-  .boot-skip
-    position absolute
-    bottom 26px
-    left 0
+@keyframes schaleBootBar
+  from
+    width 0
+  to
     width 100%
-    color rgba(255, 255, 255, 0.45)
-    font-size 0.68rem
-    letter-spacing 0.4em
-    animation bootBlink 1.2s ease-in-out infinite
-
-  &.boot-exit
-    pointer-events none
-    .boot-content
-    .boot-grid
-    .boot-scanline
-      opacity 0
-    .boot-content
-      transform scale(1.06)
-    .boot-panel-top
-      transform translateY(-100%)
-    .boot-panel-bottom
-      transform translateY(100%)
-
-@keyframes bootSpin
-  to
-    transform rotate(360deg)
-@keyframes bootSpinRev
-  to
-    transform rotate(-360deg)
-@keyframes bootScan
-  from
-    top -120px
-  to
-    top 100%
-@keyframes bootHaloIn
-  from
-    opacity 0
-    transform scale(0.4) rotate(-40deg)
-  to
-    opacity 1
-    transform scale(1) rotate(0)
-@keyframes bootCubeFloat
-  0%, 100%
-    transform translate(-50%, -54%)
-  50%
-    transform translate(-50%, -44%)
-@keyframes bootTitleIn
-  from
-    opacity 0
-    letter-spacing 0.9em
-    filter blur(10px)
-  to
-    opacity 1
-    letter-spacing 0.42em
-    filter blur(0)
-@keyframes bootGlitch
-  0%
-    opacity 0.85
-    transform translate(-4px, 2px)
-  50%
-    opacity 0.85
-    transform translate(4px, -2px)
-  100%
-    opacity 0
-    transform translate(0, 0)
 @keyframes bootFadeUp
   from
     opacity 0
-    transform translateY(12px)
+    transform translateY(10px)
   to
     opacity 1
     transform translateY(0)
-@keyframes bootLogIn
-  from
-    opacity 0
-    transform translateX(-10px)
-  to
-    opacity 1
-    transform translateX(0)
-@keyframes bootBlink
-  0%, 100%
-    opacity 0.35
-  50%
-    opacity 0.9
-
-@media (max-width 768px)
-  #schale-boot-screen
-    .boot-log
-      font-size 0.72rem
-    .boot-halo
-      width 120px
-      height 120px
 
 @media (prefers-reduced-motion reduce)
   #schale-boot-screen
@@ -651,101 +427,60 @@ body:not(.ba-playing)
 .navItem:hover .navItemTitle
   color #2b8fff !important
 
-/* ========================================
-   F. 首頁伺服器入口 + 伺服器介紹頁
-   ======================================== */
+/* F. 首頁伺服器入口 + 介紹頁（編輯式排版，參考雲鎮工藝官網的克制風格） */
 .server-entry
-  position relative
   display flex
   align-items center
-  gap 22px
-  margin 0 0 26px
-  padding 26px 30px
-  border-radius 20px
-  overflow hidden
+  gap 24px
+  margin 0 0 28px
+  padding 28px 30px
+  border 1px solid rgba(134, 205, 255, 0.25)
+  border-radius 4px
+  background #0d1217
+  color #f2f4f6 !important
   text-decoration none !important
-  color #ffffff !important
-  background linear-gradient(120deg, #0d1b2a 0%, #14406e 55%, #1b6ac9 100%)
-  box-shadow 0 12px 34px rgba(13, 27, 42, 0.35)
-  transition transform 0.35s cubic-bezier(0.2, 1.2, 0.3, 1), box-shadow 0.35s ease
-  animation bootFadeUp 0.7s ease both
+  transition border-color 0.25s ease, background 0.25s ease
   &:hover
-    transform translateY(-4px) scale(1.01)
-    box-shadow 0 20px 44px rgba(27, 106, 201, 0.45)
+    border-color rgba(134, 205, 255, 0.65)
+    background #101820
     .server-entry-arrow
-      transform translateX(6px)
-    .server-entry-glow
-      opacity 1
-  .server-entry-glow
-    position absolute
-    inset 0
-    opacity 0.55
-    transition opacity 0.35s ease
-    background radial-gradient(circle at 85% 20%, rgba(255, 216, 77, 0.35), transparent 45%), radial-gradient(circle at 10% 90%, rgba(43, 143, 255, 0.5), transparent 50%)
-    pointer-events none
+      transform translateX(5px)
   .server-entry-cube
-    position relative
     flex 0 0 auto
-    width 58px
-    height 58px
-    animation bootCubeFloat 2.2s ease-in-out infinite
-    .cube-face
-      position absolute
-      width 58px
-      height 58px
-    .cube-top
-      background #5fbf4d
-      transform rotate(45deg) scaleY(0.58)
-      top -17px
-      box-shadow inset 0 0 0 4px rgba(0, 0, 0, 0.18)
-    .cube-left
-      background #8a5a33
-      transform skewY(30deg) scaleX(0.87)
-      transform-origin top right
-      top 17px
-      left -14px
-      width 29px
-      box-shadow inset 0 0 0 4px rgba(0, 0, 0, 0.22)
-    .cube-right
-      background #6e4525
-      transform skewY(-30deg) scaleX(0.87)
-      transform-origin top left
-      top 17px
-      right -14px
-      width 29px
-      box-shadow inset 0 0 0 4px rgba(0, 0, 0, 0.28)
+    width 52px
+    height 52px
   .server-entry-text
-    position relative
     flex 1
     min-width 0
   .server-entry-kicker
-    font-size 0.7rem
-    letter-spacing 0.42em
-    color #ffd84d
-    font-weight 700
+    font-family 'JetBrains Mono', monospace
+    font-size 0.68rem
+    letter-spacing 0.32em
+    color #86cdff
   .server-entry-title
-    font-size clamp(1.5rem, 4.5vw, 2.1rem)
+    font-family 'Noto Serif TC', serif
+    font-size 1.7rem
     font-weight 900
-    letter-spacing 0.08em
-    line-height 1.25
-    text-shadow 0 0 16px rgba(43, 143, 255, 0.8)
+    line-height 1.35
+    margin 4px 0 2px
   .server-entry-sub
-    color #cfe8ff
-    font-size 0.9rem
+    font-size 0.88rem
+    color #9aa3ad
   .server-entry-btn
-    position relative
     flex 0 0 auto
     display flex
     align-items center
     gap 8px
-    padding 12px 20px
-    border-radius 999px
-    font-weight 800
-    color #0d1b2a
-    background linear-gradient(90deg, #ffd84d, #ffb84d)
-    box-shadow 0 6px 20px rgba(255, 216, 77, 0.45)
+    font-size 0.9rem
+    font-weight 700
+    color #86cdff
     .server-entry-arrow
-      transition transform 0.3s ease
+      transition transform 0.25s ease
+
+.mc-cube
+  width 100%
+  height 100%
+  display block
 
 @media (max-width 768px)
   .server-entry
@@ -753,251 +488,122 @@ body:not(.ba-playing)
     padding 22px
     .server-entry-btn
       width 100%
-      justify-content center
 
 .server-page
   .sv-reveal
-    opacity 0
-    transform translateY(34px)
-    transition opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 1.1, 0.3, 1)
-    &.sv-in
-      opacity 1
-      transform translateY(0)
-  .sv-hero
-    position relative
-    text-align center
-    padding 54px 24px 44px
-    margin-bottom 30px
-    border-radius 24px
-    overflow hidden
-    color #ffffff
-    background linear-gradient(160deg, #0d1b2a 0%, #14406e 60%, #1b6ac9 100%)
-    box-shadow 0 16px 40px rgba(13, 27, 42, 0.35)
-  .sv-hero-ring
-    position absolute
-    top -120px
-    right -120px
-    width 320px
-    height 320px
-    border-radius 50%
-    border 3px solid transparent
-    border-top-color rgba(43, 143, 255, 0.9)
-    border-right-color rgba(255, 216, 77, 0.7)
-    filter drop-shadow(0 0 14px rgba(43, 143, 255, 0.8))
-    animation bootSpin 9s linear infinite
-    pointer-events none
-  .sv-hero-cube
-    position relative
-    width 72px
-    height 72px
-    margin 0 auto 18px
-    animation bootCubeFloat 2.2s ease-in-out infinite
-    .cube-face
-      position absolute
-      width 72px
-      height 72px
-    .cube-top
-      background #5fbf4d
-      transform rotate(45deg) scaleY(0.58)
-      top -21px
-      box-shadow inset 0 0 0 5px rgba(0, 0, 0, 0.18)
-    .cube-left
-      background #8a5a33
-      transform skewY(30deg) scaleX(0.87)
-      transform-origin top right
-      top 21px
-      left -18px
-      width 36px
-      box-shadow inset 0 0 0 5px rgba(0, 0, 0, 0.22)
-    .cube-right
-      background #6e4525
-      transform skewY(-30deg) scaleX(0.87)
-      transform-origin top left
-      top 21px
-      right -18px
-      width 36px
-      box-shadow inset 0 0 0 5px rgba(0, 0, 0, 0.28)
+    opacity 1
+    &.sv-anim
+      opacity 0
+      transform translateY(18px)
+      transition opacity 0.6s ease, transform 0.6s ease
+      &.sv-in
+        opacity 1
+        transform translateY(0)
   .sv-kicker
-    letter-spacing 0.42em
-    font-size 0.72rem
-    font-weight 700
-    color #ffd84d
+    font-family 'JetBrains Mono', monospace
+    font-size 0.7rem
+    letter-spacing 0.32em
+    color #6f7984
+    margin-bottom 18px
+  .sv-hero
+    padding 48px 0 40px
+    border-bottom 1px solid rgba(127, 140, 155, 0.3)
+    margin-bottom 44px
   .sv-title
-    margin 8px 0
-    font-size clamp(2rem, 6vw, 3rem)
+    font-family 'Noto Serif TC', serif
+    font-size clamp(2rem, 6vw, 3.1rem)
     font-weight 900
-    letter-spacing 0.1em
-    color #ffffff
+    line-height 1.35
     border none
-    text-shadow 0 0 20px rgba(43, 143, 255, 0.9)
+    margin 0 0 18px
   .sv-sub
-    color #cfe8ff
     line-height 1.9
+    opacity 0.8
+    margin 0 0 28px
   .sv-addr
     display inline-flex
     align-items center
-    gap 12px
-    margin-top 20px
-    padding 10px 12px 10px 22px
-    border-radius 999px
-    background rgba(255, 255, 255, 0.1)
-    border 1px solid rgba(255, 255, 255, 0.35)
-    backdrop-filter blur(6px)
+    gap 14px
+    padding 8px 8px 8px 18px
+    border 1px solid rgba(127, 140, 155, 0.45)
+    border-radius 4px
     code
       font-family 'JetBrains Mono', monospace
-      font-size 1.05rem
-      color #ffffff
+      font-size 1rem
       background transparent
     button
       border none
       cursor pointer
-      padding 9px 18px
-      border-radius 999px
-      font-weight 800
-      color #0d1b2a
-      background linear-gradient(90deg, #ffd84d, #ffb84d)
-      transition transform 0.25s ease
+      padding 8px 16px
+      border-radius 3px
+      font-weight 700
+      background #39424c
+      color #f2f4f6
+      transition background 0.2s ease
       &:hover
-        transform scale(1.06)
-      &:active
-        transform scale(0.96)
-  .sv-note
-    margin-top 16px
-    font-size 0.85rem
-    opacity 0.75
-  .sv-cards
+        background #4a5563
+  .sv-stats
+    display flex
+    flex-wrap wrap
+    gap 18px 52px
+    margin-top 40px
+    div
+      display flex
+      flex-direction column
+      gap 3px
+    strong
+      font-family 'Noto Serif TC', serif
+      font-size 1.5rem
+      font-weight 900
+    span
+      font-size 0.76rem
+      letter-spacing 0.18em
+      color #6f7984
+  .sv-block
+    margin-bottom 48px
+  .sv-rows
+    border-top 1px solid rgba(127, 140, 155, 0.3)
+  .sv-row
     display grid
-    grid-template-columns repeat(auto-fit, minmax(220px, 1fr))
-    gap 18px
-    margin-bottom 34px
-  .sv-card
-    padding 24px
-    border-radius 18px
-    background var(--theme-bg-light, #ffffff)
-    box-shadow 0 8px 24px rgba(13, 27, 42, 0.1)
-    transition transform 0.35s cubic-bezier(0.2, 1.2, 0.3, 1), box-shadow 0.35s ease
-    &:hover
-      transform translateY(-6px) rotate(-0.5deg)
-      box-shadow 0 16px 34px rgba(27, 106, 201, 0.25)
-    .sv-card-icon
-      font-size 2rem
-      margin-bottom 10px
+    grid-template-columns 220px 1fr
+    gap 12px 32px
+    padding 20px 4px
+    border-bottom 1px solid rgba(127, 140, 155, 0.3)
     h3
-      margin 0 0 8px
+      margin 0
       border none
-      color #16324f
+      font-size 1.02rem
     p
       margin 0
-      line-height 1.8
-      color #40566b
-  .sv-section-title
-    font-size 1.5rem
-    font-weight 900
-    letter-spacing 0.12em
-    border none
-    margin-bottom 20px
+      line-height 1.85
+      opacity 0.82
   .sv-steps
     list-style none
     padding 0
-    margin 0 0 34px
+    margin 0
+    border-top 1px solid rgba(127, 140, 155, 0.3)
     li
       display flex
-      gap 18px
-      padding 18px 20px
-      margin-bottom 14px
-      border-radius 16px
-      background var(--theme-bg-light, #ffffff)
-      box-shadow 0 6px 18px rgba(13, 27, 42, 0.08)
-      transition transform 0.3s ease
-      &:hover
-        transform translateX(8px)
-      strong
-        color #16324f
+      gap 22px
+      padding 20px 4px
+      border-bottom 1px solid rgba(127, 140, 155, 0.3)
+      > span
+        font-family 'JetBrains Mono', monospace
+        font-size 0.85rem
+        color #6f7984
+        padding-top 3px
       p
         margin 4px 0 0
-        color #40566b
-        line-height 1.8
-    .sv-step-num
-      flex 0 0 auto
-      width 42px
-      height 42px
-      border-radius 50%
-      display flex
-      align-items center
-      justify-content center
-      font-weight 900
-      color #ffffff
-      background linear-gradient(135deg, #2b8fff, #1b6ac9)
-      box-shadow 0 6px 16px rgba(43, 143, 255, 0.5)
-  .sv-plugin
-    display flex
-    align-items center
-    gap 16px
-    padding 14px 20px
-    margin-bottom 12px
-    border-radius 14px
-    background var(--theme-bg-light, #ffffff)
-    box-shadow 0 6px 18px rgba(13, 27, 42, 0.08)
-    code
-      font-weight 700
-      color #1b6ac9
+        line-height 1.85
+        opacity 0.82
+
+@media (max-width 768px)
+  .server-page .sv-row
+    grid-template-columns 1fr
+    gap 6px
 
 @media (prefers-reduced-motion reduce)
   .server-page .sv-reveal
     opacity 1
     transform none
     transition none
-
-/* MC 方塊改 SVG 等角圖（修正 CSS 面片散開）+ 內容保底可見 */
-.mc-cube
-  width 100%
-  height 100%
-  display block
-  filter drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35))
-#schale-boot-screen .boot-cube
-  width 62px
-  height 62px
-.server-entry .server-entry-cube
-  width 66px
-  height 66px
-.server-page .sv-hero-cube
-  width 92px
-  height 92px
-.server-page .sv-reveal
-  opacity 1
-  transform none
-  &.sv-anim
-    opacity 0
-    transform translateY(34px)
-    &.sv-in
-      opacity 1
-      transform translateY(0)
-.server-page .sv-stats
-  display flex
-  flex-wrap wrap
-  justify-content center
-  gap 14px 44px
-  margin-top 30px
-  div
-    display flex
-    flex-direction column
-    gap 2px
-  strong
-    font-size 1.45rem
-    font-weight 900
-    color #ffd84d
-    letter-spacing 0.06em
-  span
-    font-size 0.78rem
-    letter-spacing 0.22em
-    color #cfe8ff
-
-/* 入口/介紹頁方塊浮動只上下移（bootCubeFloat 是給置中絕對定位用的，會把方塊推歪） */
-@keyframes cubeFloatY
-  0%, 100%
-    transform translateY(-4px)
-  50%
-    transform translateY(4px)
-.server-entry .server-entry-cube
-.server-page .sv-hero-cube
-  animation cubeFloatY 2.2s ease-in-out infinite

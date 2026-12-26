@@ -1,78 +1,24 @@
-/* ========================================
-   A. SCHALE 入場動畫（開機序列）
-   SCHALE OS × Minecraft 伺服器 × Discord Bot
-   點擊可跳過；同一分頁只播一次；尊重 prefers-reduced-motion
-   ======================================== */
+/* 入場：簡短淡入，點擊跳過，同分頁只播一次 */
 (function createBootScreen() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try {
         if (sessionStorage.getItem('schale-boot-played')) return;
         sessionStorage.setItem('schale-boot-played', '1');
-    } catch (e) { /* sessionStorage 不可用就照播 */ }
-
+    } catch (e) {}
     var boot = document.createElement('div');
     boot.id = 'schale-boot-screen';
-    boot.innerHTML =
-        '<div class="boot-panel boot-panel-top"></div>' +
-        '<div class="boot-panel boot-panel-bottom"></div>' +
-        '<div class="boot-grid"></div>' +
-        '<div class="boot-scanline"></div>' +
-        '<div class="boot-content">' +
-            '<div class="boot-halo"><span class="halo-ring halo-ring-1"></span><span class="halo-ring halo-ring-2"></span>' +
-                '<div class="boot-cube"><svg class="mc-cube" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 96,27 50,50 4,27" fill="#62b84b"/><polygon points="4,27 50,50 50,97 4,74" fill="#8a5a33"/><polygon points="96,27 50,50 50,97 96,74" fill="#6e4525"/><polygon points="50,4 96,27 50,50 4,27" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/><g fill="rgba(255,255,255,.22)"><rect x="38" y="16" width="9" height="5"/><rect x="58" y="24" width="9" height="5"/><rect x="24" y="26" width="9" height="5"/></g><g fill="rgba(0,0,0,.2)"><rect x="14" y="44" width="8" height="8"/><rect x="30" y="62" width="8" height="8"/><rect x="62" y="58" width="8" height="8"/><rect x="76" y="40" width="8" height="8"/></g><polygon points="4,27 50,50 50,60 4,37" fill="#57a843"/><polygon points="96,27 50,50 50,60 96,37" fill="#4c9440"/></svg></div>' +
-            '</div>' +
-            '<div class="boot-title" data-text="SCHALE">SCHALE</div>' +
-            '<div class="boot-tagline">未來機關 · Where All Miracles Begin</div>' +
-            '<div class="boot-log"></div>' +
-            '<div class="boot-progress"><span class="boot-bar"></span></div>' +
-            '<div class="boot-percent">0%</div>' +
-            '<div class="boot-skip">CLICK TO SKIP</div>' +
-        '</div>';
+    boot.innerHTML = '<div class="boot-content"><div class="boot-title">SCHALE</div>' +
+        '<div class="boot-sub">未來機關</div><div class="boot-progress"><span class="boot-bar"></span></div></div>';
     document.body.appendChild(boot);
-    document.body.classList.add('boot-locked');
-
-    var lines = [
-        '> SCHALE OS v2.0 ............ OK',
-        '> Minecraft server ........... ONLINE',
-        '> Discord bot ................ CONNECTED',
-        '> BGM playlist ............... LOADED',
-        '> Welcome back, Sensei.'
-    ];
-    var logEl = boot.querySelector('.boot-log');
-    var barEl = boot.querySelector('.boot-bar');
-    var pctEl = boot.querySelector('.boot-percent');
-    var total = 2100, start = null, done = false;
-
-    lines.forEach(function (line, i) {
-        setTimeout(function () {
-            if (done) return;
-            var div = document.createElement('div');
-            div.className = 'boot-log-line' + (i === lines.length - 1 ? ' boot-log-final' : '');
-            div.textContent = line;
-            logEl.appendChild(div);
-        }, 250 + i * 340);
-    });
-
-    function tick(ts) {
-        if (done) return;
-        if (!start) start = ts;
-        var p = Math.min(100, Math.round((ts - start) / total * 100));
-        barEl.style.width = p + '%';
-        pctEl.textContent = p + '%';
-        if (p < 100) requestAnimationFrame(tick);
-        else finish();
-    }
-    requestAnimationFrame(tick);
-
+    var done = false;
     function finish() {
         if (done) return;
         done = true;
         boot.classList.add('boot-exit');
-        document.body.classList.remove('boot-locked');
-        setTimeout(function () { boot.remove(); }, 900);
+        setTimeout(function () { boot.remove(); }, 450);
     }
     boot.addEventListener('click', finish);
-    setTimeout(finish, 4000); // 保險
+    setTimeout(finish, 1100);
 })();
 
 /* ========================================
