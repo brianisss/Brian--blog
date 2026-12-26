@@ -196,6 +196,15 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
     function makeLabel(text, sub, color) {
         var c = document.createElement('canvas'); c.width = 512; c.height = 160;
         var g = c.getContext('2d');
+        g.beginPath();
+        var r = 34;
+        g.moveTo(56 + r, 14); g.lineTo(456 - r, 14); g.quadraticCurveTo(456, 14, 456, 14 + r);
+        g.lineTo(456, 146 - r); g.quadraticCurveTo(456, 146, 456 - r, 146);
+        g.lineTo(56 + r, 146); g.quadraticCurveTo(56, 146, 56, 146 - r);
+        g.lineTo(56, 14 + r); g.quadraticCurveTo(56, 14, 56 + r, 14);
+        g.closePath();
+        g.fillStyle = 'rgba(10, 15, 21, 0.78)'; g.fill();
+        g.strokeStyle = color; g.lineWidth = 3; g.stroke();
         g.textAlign = 'center';
         g.fillStyle = '#ffffff';
         g.font = '900 54px "Noto Serif TC", serif';
@@ -226,7 +235,21 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         key.position.set(5, 8, 6); scene.add(key);
         var rim = new THREE.DirectionalLight(0x86cdff, 0.5);
         rim.position.set(-6, 2, -5); scene.add(rim);
+        scene.fog = new THREE.Fog(0x0a0e13, 14, 26);
         var group = new THREE.Group(); scene.add(group);
+        var grid = new THREE.GridHelper(16, 32, 0x2b4a66, 0x16222e);
+        grid.position.y = -3.6;
+        grid.material.transparent = true; grid.material.opacity = 0.5;
+        group.add(grid);
+        var starGeo = new THREE.BufferGeometry();
+        var starPos = new Float32Array(360 * 3);
+        for (var si = 0; si < 360; si++) {
+            starPos[si * 3] = (Math.random() - 0.5) * 26;
+            starPos[si * 3 + 1] = (Math.random() - 0.5) * 14;
+            starPos[si * 3 + 2] = -4 - Math.random() * 8;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x9fc6e8, size: 0.045, transparent: true, opacity: 0.75 })));
         var meshes = {};
         NODES.forEach(function (n) {
             var geo = new THREE.BoxGeometry(n.size[0], n.size[1], n.size[2]);
@@ -240,6 +263,15 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             var label = makeLabel(n.label, n.sub, '#' + n.color.toString(16).padStart(6, '0'));
             label.position.set(0, 0.02, n.size[2] / 2 + 0.55);
             mesh.add(label);
+            var glowC = document.createElement('canvas'); glowC.width = glowC.height = 128;
+            var gg = glowC.getContext('2d');
+            var grad = gg.createRadialGradient(64, 64, 4, 64, 64, 64);
+            var hex = '#' + n.color.toString(16).padStart(6, '0');
+            grad.addColorStop(0, hex + '55'); grad.addColorStop(1, hex + '00');
+            gg.fillStyle = grad; gg.fillRect(0, 0, 128, 128);
+            var glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glowC), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+            glow.scale.set(4.6, 2.6, 1); glow.position.z = -0.4;
+            mesh.add(glow);
             mesh.userData = { baseY: n.y, color: n.color, mat: mat, edges: edges };
             group.add(mesh);
             meshes[n.id] = mesh;
@@ -247,15 +279,20 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         var links = [['player','tailscale'],['tailscale','relay'],['relay','paper'],['paper','backup'],['relay','bot'],['bot','paper']];
         var flowPts = [];
         links.forEach(function (pair) {
-            var a = meshes[pair[0]].position, b = meshes[pair[1]].position;
-            var lineGeo = new THREE.BufferGeometry().setFromPoints([a, b]);
-            group.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x5b7a99, transparent: true, opacity: 0.55 })));
-            for (var i = 0; i < 3; i++) flowPts.push({ a: a, b: b, t: i / 3 });
+            var a = meshes[pair[0]].position.clone(), b = meshes[pair[1]].position.clone();
+            var mid = a.clone().add(b).multiplyScalar(0.5);
+            mid.z += 0.85;
+            var curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+            var tube = new THREE.Mesh(
+                new THREE.TubeGeometry(curve, 28, 0.016, 6, false),
+                new THREE.MeshBasicMaterial({ color: 0x4d7194, transparent: true, opacity: 0.75 }));
+            group.add(tube);
+            for (var i = 0; i < 3; i++) flowPts.push({ curve: curve, t: i / 3 });
         });
         var dotGeo = new THREE.BufferGeometry();
         var dotPos = new Float32Array(flowPts.length * 3);
         dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPos, 3));
-        group.add(new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0x86cdff, size: 0.09, transparent: true, opacity: 0.95 })));
+        group.add(new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0x86cdff, size: 0.11, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })));
         document.querySelectorAll('.arch-list button').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 document.querySelectorAll('.arch-list button').forEach(function (b) {
@@ -283,6 +320,12 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         ['pointerup', 'pointercancel'].forEach(function (ev) {
             el.addEventListener(ev, function () { dragging = false; });
         });
+        var parX = 0, parY = 0;
+        el.addEventListener('pointermove', function (e) {
+            var rect = el.getBoundingClientRect();
+            parX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.7;
+            parY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.45;
+        });
         var clock = new THREE.Clock();
         (function animate() {
             if (!document.body.contains(el)) return;
@@ -298,11 +341,13 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             });
             flowPts.forEach(function (p, i) {
                 p.t = (p.t + 0.0038) % 1;
-                dotPos[i * 3] = p.a.x + (p.b.x - p.a.x) * p.t;
-                dotPos[i * 3 + 1] = p.a.y + (p.b.y - p.a.y) * p.t;
-                dotPos[i * 3 + 2] = p.a.z + (p.b.z - p.a.z) * p.t;
+                var pt = p.curve.getPoint(p.t);
+                dotPos[i * 3] = pt.x; dotPos[i * 3 + 1] = pt.y; dotPos[i * 3 + 2] = pt.z;
             });
             dotGeo.attributes.position.needsUpdate = true;
+            camera.position.x += ((5.0 + parX) - camera.position.x) * 0.04;
+            camera.position.y += ((2.6 - parY) - camera.position.y) * 0.04;
+            camera.lookAt(0.6, 0, 0);
             renderer.render(scene, camera);
         })();
     }
