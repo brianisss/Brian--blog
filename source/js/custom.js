@@ -186,12 +186,12 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
 /* 架構圖：Three.js 等角插畫風（參考 Backend Atlas 的 toon shading + 描邊做法） */
 (function archDiagram() {
     var NODES = [
-        { id: 'player',    kind: 'monitor', label: '玩家',         sub: 'JAVA 1.21.11',        y: 3.0,  x: 0,   color: 0xf2f4f6 },
-        { id: 'tailscale', kind: 'ring',    label: 'Tailscale',    sub: '私人網路',             y: 1.5, x: 0,   color: 0x86cdff },
-        { id: 'relay',     kind: 'rack',    label: '中繼 CT 103',  sub: '100.101.123.102',     y: 0,    x: 0,   color: 0xffd84d },
-        { id: 'paper',     kind: 'cube',    label: 'Paper 伺服器', sub: '世界 · 插件 · 白名單', y: -1.5, x: 0,  color: 0x5dbb63 },
-        { id: 'backup',    kind: 'cylinder',label: '每日備份',     sub: '保留最近 7 份',        y: -3.0, x: 0,   color: 0xb8c4d0 },
-        { id: 'bot',       kind: 'sphere',  label: 'Discord Bot',  sub: 'LXC 104 · 狀態面板',   y: -0.75, x: 3.2, color: 0x8b9cf9 }
+        { id: 'player',    kind: 'monitor', label: '玩家',         sub: 'JAVA 1.21.11',        y: 1.35,  x: -3.6,   color: 0xf2f4f6 },
+        { id: 'tailscale', kind: 'ring',    label: 'Tailscale',    sub: '私人網路',             y: -0.45, x: -1.8,   color: 0x86cdff },
+        { id: 'relay',     kind: 'rack',    label: '中繼 CT 103',  sub: '100.101.123.102',     y: 1.35,    x: 0,   color: 0xffd84d },
+        { id: 'paper',     kind: 'cube',    label: 'Paper 伺服器', sub: '世界 · 插件 · 白名單', y: -0.45, x: 1.8,  color: 0x5dbb63 },
+        { id: 'backup',    kind: 'cylinder',label: '每日備份',     sub: '保留最近 7 份',        y: 1.35, x: 3.6,   color: 0xb8c4d0 },
+        { id: 'bot',       kind: 'sphere',  label: 'Discord Bot',  sub: 'LXC 104 · 狀態面板',   y: -2.0, x: 0, color: 0x8b9cf9 }
     ];
     var INTRO = {
         player: ['玩家', '原版 Java 1.21.11 客戶端，填上地址就能連，不用裝任何模組。'],
@@ -241,11 +241,11 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         el.appendChild(renderer.domElement);
         var scene = new THREE.Scene();
-        var aspect = W / H, d = 3.55;
+        var aspect = W / H, d = 3.3;
         var camera = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 0.1, 100);
         camera.position.set(9, 7.5, 9);
-        camera.lookAt(0.9, -0.1, 0);
-        scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+        camera.lookAt(0, -0.2, 0);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.5));
         var key = new THREE.DirectionalLight(0xfff2df, 0.95);
         key.position.set(5, 9, 6);
         key.castShadow = true;
@@ -302,21 +302,21 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 g.add(band);
             } else if (n.kind === 'sphere') {
                 g.add(part(new THREE.SphereGeometry(0.68, 28, 22), n.color, 0, 0, 0));
-                g.add(part(new THREE.SphereGeometry(0.13, 14, 12), 0xffffff, -0.24, 0.12, 0.6));
-                g.add(part(new THREE.SphereGeometry(0.13, 14, 12), 0xffffff, 0.24, 0.12, 0.6));
+                g.add(part(new THREE.SphereGeometry(0.13, 14, 12), 0x10161d, -0.24, 0.12, 0.6));
+                g.add(part(new THREE.SphereGeometry(0.13, 14, 12), 0x10161d, 0.24, 0.12, 0.6));
             }
             return g;
         }
         var group = new THREE.Group(); scene.add(group);
         var grid = new THREE.GridHelper(15, 30, 0x33506e, 0x1a2836);
-        grid.position.y = -4.2;
+        grid.position.y = -3.35;
         grid.material.transparent = true; grid.material.opacity = 0.55;
         group.add(grid);
         var shadowPlane = new THREE.Mesh(
             new THREE.PlaneGeometry(16, 16),
             new THREE.ShadowMaterial({ opacity: 0.32 }));
         shadowPlane.rotation.x = -Math.PI / 2;
-        shadowPlane.position.y = -4.18;
+        shadowPlane.position.y = -3.33;
         shadowPlane.receiveShadow = true;
         group.add(shadowPlane);
         var nodes = {};
@@ -326,7 +326,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             node.userData = { id: n.id, baseY: n.y, color: n.color };
             node.traverse(function (o) { o.userData.nodeId = n.id; });
             var label = makeLabel(n.label, n.sub, '#' + n.color.toString(16).padStart(6, '0'));
-            label.position.set(0, 0, 1.4);
+            label.position.set(0, 1.12, 0.7);
             node.add(label);
             group.add(node);
             nodes[n.id] = node;
