@@ -60,16 +60,8 @@ date: 2026-12-26 14:45:00
 <section class="sv-block sv-reveal">
   <div class="sv-kicker">04 — 架構</div>
   <div class="arch-wrap">
-    <div class="arch-scene" id="arch-scene" title="拖曳旋轉">
-      <div class="arch-world" id="arch-world">
-        <div class="arch-layer" data-arch="player" style="--z:200px"><span>玩家</span><small>Java 1.21.11</small></div>
-        <div class="arch-layer" data-arch="tailscale" style="--z:150px"><span>Tailscale</span><small>私人網路</small></div>
-        <div class="arch-layer" data-arch="relay" style="--z:100px"><span>中繼 CT 103</span><small>Proxmox · 100.101.123.102</small></div>
-        <div class="arch-layer" data-arch="paper" style="--z:50px"><span>Paper 伺服器</span><small>世界 · 插件 · 白名單</small></div>
-        <div class="arch-layer" data-arch="backup" style="--z:0px"><span>每日備份</span><small>保留最近 7 份</small></div>
-        <div class="arch-side" data-arch="bot"><span>Discord Bot</span><small>LXC 104 · 狀態面板</small></div>
-      </div>
-    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <div class="arch-scene" id="arch-scene" title="拖曳旋轉"></div>
     <div class="arch-list">
       <button type="button" data-arch="player"><strong>玩家</strong><span>原版 Java 客戶端，填地址就能連。</span></button>
       <button type="button" data-arch="tailscale"><strong>Tailscale</strong><span>邀請制私人網路，外面掃不到這個伺服器。</span></button>

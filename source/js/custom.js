@@ -183,39 +183,129 @@ function sweepPjaxGhosts() {
 setInterval(sweepPjaxGhosts, 400);
 document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGhosts, 750); });
 
-/* 架構圖：點清單高亮對應層、拖曳旋轉 */
+/* 架構圖：Three.js 3D 節點圖 */
 (function archDiagram() {
+    var NODES = [
+        { id: 'player',    label: '玩家',          sub: 'JAVA 1.21.11',        y: 2.6,  x: 0,    color: 0xe8edf2, size: [2.2, 0.55, 1.5] },
+        { id: 'tailscale', label: 'Tailscale',     sub: '私人網路',             y: 1.3,  x: 0,    color: 0x86cdff, size: [2.5, 0.55, 1.7] },
+        { id: 'relay',     label: '中繼 CT 103',   sub: '100.101.123.102',     y: 0,    x: 0,    color: 0xffd84d, size: [2.5, 0.55, 1.7] },
+        { id: 'paper',     label: 'Paper 伺服器',  sub: '世界 · 插件 · 白名單', y: -1.3, x: 0,    color: 0x2b8fff, size: [2.8, 0.6, 1.9] },
+        { id: 'backup',    label: '每日備份',      sub: '保留最近 7 份',        y: -2.6, x: 0,    color: 0x9aa3ad, size: [2.2, 0.55, 1.5] },
+        { id: 'bot',       label: 'Discord Bot',   sub: 'LXC 104 · 狀態面板',   y: -0.65, x: 3.1, color: 0x8b9cf9, size: [1.9, 0.55, 1.4] }
+    ];
+    function makeLabel(text, sub, color) {
+        var c = document.createElement('canvas'); c.width = 512; c.height = 160;
+        var g = c.getContext('2d');
+        g.textAlign = 'center';
+        g.fillStyle = '#ffffff';
+        g.font = '900 54px "Noto Serif TC", serif';
+        g.fillText(text, 256, 66);
+        g.fillStyle = color;
+        g.font = '500 30px "JetBrains Mono", monospace';
+        g.fillText(sub, 256, 118);
+        var tex = new THREE.CanvasTexture(c);
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+        sp.scale.set(2.6, 0.81, 1);
+        return sp;
+    }
     function init() {
-        var scene = document.getElementById('arch-scene');
-        var world = document.getElementById('arch-world');
-        if (!scene || !world || scene.dataset.archInit) return;
-        scene.dataset.archInit = '1';
+        var el = document.getElementById('arch-scene');
+        if (!el || el.dataset.archInit || typeof THREE === 'undefined') return;
+        el.dataset.archInit = '1';
+        var W = el.clientWidth || 560, H = 460;
+        var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(W, H);
+        el.appendChild(renderer.domElement);
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
+        camera.position.set(6.4, 3.4, 9.2);
+        camera.lookAt(0.6, 0, 0);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+        var key = new THREE.DirectionalLight(0xffffff, 0.9);
+        key.position.set(5, 8, 6); scene.add(key);
+        var rim = new THREE.DirectionalLight(0x86cdff, 0.5);
+        rim.position.set(-6, 2, -5); scene.add(rim);
+        var group = new THREE.Group(); scene.add(group);
+        var meshes = {};
+        NODES.forEach(function (n) {
+            var geo = new THREE.BoxGeometry(n.size[0], n.size[1], n.size[2]);
+            var mat = new THREE.MeshStandardMaterial({ color: 0x141b23, roughness: 0.35, metalness: 0.55, emissive: n.color, emissiveIntensity: 0.07 });
+            var mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(n.x, n.y, 0);
+            var edges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(geo),
+                new THREE.LineBasicMaterial({ color: n.color, transparent: true, opacity: 0.95 }));
+            mesh.add(edges);
+            var label = makeLabel(n.label, n.sub, '#' + n.color.toString(16).padStart(6, '0'));
+            label.position.set(0, 0.02, n.size[2] / 2 + 0.55);
+            mesh.add(label);
+            mesh.userData = { baseY: n.y, color: n.color, mat: mat, edges: edges };
+            group.add(mesh);
+            meshes[n.id] = mesh;
+        });
+        var links = [['player','tailscale'],['tailscale','relay'],['relay','paper'],['paper','backup'],['relay','bot'],['bot','paper']];
+        var flowPts = [];
+        links.forEach(function (pair) {
+            var a = meshes[pair[0]].position, b = meshes[pair[1]].position;
+            var lineGeo = new THREE.BufferGeometry().setFromPoints([a, b]);
+            group.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x5b7a99, transparent: true, opacity: 0.55 })));
+            for (var i = 0; i < 3; i++) flowPts.push({ a: a, b: b, t: i / 3 });
+        });
+        var dotGeo = new THREE.BufferGeometry();
+        var dotPos = new Float32Array(flowPts.length * 3);
+        dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPos, 3));
+        group.add(new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0x86cdff, size: 0.09, transparent: true, opacity: 0.95 })));
         document.querySelectorAll('.arch-list button').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                document.querySelectorAll('.arch-list button, .arch-layer, .arch-side').forEach(function (el) {
-                    el.classList.toggle('active', el.dataset.arch === btn.dataset.arch);
+                document.querySelectorAll('.arch-list button').forEach(function (b) {
+                    b.classList.toggle('active', b === btn);
+                });
+                Object.keys(meshes).forEach(function (id) {
+                    var m = meshes[id], on = id === btn.dataset.arch;
+                    m.userData.mat.emissiveIntensity = on ? 0.45 : 0.07;
+                    m.userData.edges.material.opacity = on ? 1 : 0.75;
+                    m.scale.setScalar(on ? 1.09 : 1);
                 });
             });
         });
-        var dragging = false, startX = 0, rotZ = -37;
-        scene.addEventListener('pointerdown', function (e) {
-            dragging = true; startX = e.clientX;
-            world.classList.add('dragging');
-            scene.setPointerCapture(e.pointerId);
+        var dragging = false, px = 0, py = 0, rotY = -0.35, rotX = 0.12, tRotY = rotY, tRotX = rotX, idle = 0;
+        el.addEventListener('pointerdown', function (e) {
+            dragging = true; px = e.clientX; py = e.clientY; idle = 0;
+            el.setPointerCapture(e.pointerId);
         });
-        scene.addEventListener('pointermove', function (e) {
+        el.addEventListener('pointermove', function (e) {
             if (!dragging) return;
-            var z = Math.max(-56, Math.min(-20, rotZ + (e.clientX - startX) * 0.25));
-            world.style.transform = 'rotateX(57deg) rotateZ(' + z + 'deg)';
-            world.dataset.rotZ = z;
+            tRotY += (e.clientX - px) * 0.008;
+            tRotX = Math.max(-0.25, Math.min(0.55, tRotX + (e.clientY - py) * 0.005));
+            px = e.clientX; py = e.clientY;
         });
         ['pointerup', 'pointercancel'].forEach(function (ev) {
-            scene.addEventListener(ev, function () {
-                dragging = false;
-                rotZ = Number(world.dataset.rotZ || rotZ);
-            });
+            el.addEventListener(ev, function () { dragging = false; });
         });
+        var clock = new THREE.Clock();
+        (function animate() {
+            if (!document.body.contains(el)) return;
+            requestAnimationFrame(animate);
+            var t = clock.getElapsedTime();
+            if (!dragging) { idle += 1; if (idle > 240) tRotY += 0.0016; }
+            rotY += (tRotY - rotY) * 0.07;
+            rotX += (tRotX - rotX) * 0.07;
+            group.rotation.y = rotY;
+            group.rotation.x = rotX;
+            Object.keys(meshes).forEach(function (id, i) {
+                meshes[id].position.y = meshes[id].userData.baseY + Math.sin(t * 1.15 + i * 1.1) * 0.045;
+            });
+            flowPts.forEach(function (p, i) {
+                p.t = (p.t + 0.0038) % 1;
+                dotPos[i * 3] = p.a.x + (p.b.x - p.a.x) * p.t;
+                dotPos[i * 3 + 1] = p.a.y + (p.b.y - p.a.y) * p.t;
+                dotPos[i * 3 + 2] = p.a.z + (p.b.z - p.a.z) * p.t;
+            });
+            dotGeo.attributes.position.needsUpdate = true;
+            renderer.render(scene, camera);
+        })();
     }
     init();
-    document.addEventListener('pjax:complete', function () { setTimeout(init, 60); });
+    document.addEventListener('pjax:complete', function () { setTimeout(init, 80); });
 })();
