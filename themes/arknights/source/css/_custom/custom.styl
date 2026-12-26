@@ -991,3 +991,13 @@ body:not(.ba-playing)
     font-size 0.78rem
     letter-spacing 0.22em
     color #cfe8ff
+
+/* 入口/介紹頁方塊浮動只上下移（bootCubeFloat 是給置中絕對定位用的，會把方塊推歪） */
+@keyframes cubeFloatY
+  0%, 100%
+    transform translateY(-4px)
+  50%
+    transform translateY(4px)
+.server-entry .server-entry-cube
+.server-page .sv-hero-cube
+  animation cubeFloatY 2.2s ease-in-out infinite
