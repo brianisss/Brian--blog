@@ -241,9 +241,9 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         el.appendChild(renderer.domElement);
         var scene = new THREE.Scene();
-        var aspect = W / H, d = 3.3;
+        var aspect = W / H, d = 3.05;
         var camera = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 0.1, 100);
-        camera.position.set(9, 7.5, 9);
+        camera.position.set(2.6, 4.6, 11);
         camera.lookAt(0, -0.2, 0);
         scene.add(new THREE.AmbientLight(0xffffff, 0.5));
         var key = new THREE.DirectionalLight(0xfff2df, 0.95);
@@ -389,7 +389,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         });
         el.addEventListener('pointermove', function (e) {
             if (!dragging) return;
-            tRotY = Math.max(-0.85, Math.min(0.85, tRotY + (e.clientX - px) * 0.006));
+            tRotY = Math.max(-0.55, Math.min(0.55, tRotY + (e.clientX - px) * 0.006));
             tRotX = Math.max(-0.3, Math.min(0.3, tRotX + (e.clientY - py) * 0.004));
             px = e.clientX; py = e.clientY;
         });
@@ -414,7 +414,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             if (!document.body.contains(el)) return;
             requestAnimationFrame(animate);
             var t = clock.getElapsedTime();
-            if (!dragging && !hovering) { idle += 1; if (idle > 240) tRotY = Math.sin(t * 0.35) * 0.4; }
+            if (!dragging && !hovering) { idle += 1; if (idle > 240) tRotY = Math.sin(t * 0.3) * 0.07; }
             rotY += (tRotY - rotY) * 0.07;
             rotX += (tRotX - rotX) * 0.07;
             group.rotation.y = rotY;
