@@ -353,7 +353,9 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 if (id) select(id);
             }
         });
-        var dragging = false, px = 0, py = 0, rotY = -0.35, rotX = 0.12, tRotY = rotY, tRotX = rotX, idle = 0;
+        var dragging = false, px = 0, py = 0, rotY = -0.35, rotX = 0.12, tRotY = rotY, tRotX = rotX, idle = 0, hovering = false;
+        el.addEventListener('pointerenter', function () { hovering = true; idle = 0; });
+        el.addEventListener('pointerleave', function () { hovering = false; idle = 0; });
         el.addEventListener('pointerdown', function (e) {
             dragging = true; px = e.clientX; py = e.clientY; idle = 0;
             el.setPointerCapture(e.pointerId);
@@ -393,7 +395,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             if (!document.body.contains(el)) return;
             requestAnimationFrame(animate);
             var t = clock.getElapsedTime();
-            if (!dragging) { idle += 1; if (idle > 240) tRotY += 0.0016; }
+            if (!dragging && !hovering) { idle += 1; if (idle > 240) tRotY += 0.0016; }
             rotY += (tRotY - rotY) * 0.07;
             rotX += (tRotX - rotX) * 0.07;
             group.rotation.y = rotY;
