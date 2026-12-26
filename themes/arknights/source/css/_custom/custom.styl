@@ -836,3 +836,30 @@ html[data-style=arknights] header #search-input
   .arch-side
     right -150px
     width 150px
+
+.arch-intro
+  position absolute
+  left 14px
+  right 14px
+  bottom 14px
+  padding 12px 16px
+  border 1px solid rgba(134, 205, 255, 0.35)
+  background rgba(8, 12, 17, 0.82)
+  backdrop-filter blur(6px)
+  color #f2f4f6
+  pointer-events none
+  opacity .92
+  transform translateY(4px)
+  transition opacity .35s ease, transform .35s cubic-bezier(.22, 1, .36, 1)
+  strong
+    display block
+    font-family 'Noto Serif TC', serif
+    font-size 1.02rem
+    margin-bottom 2px
+  span
+    font-size .84rem
+    line-height 1.65
+    color #c3ccd6
+  &.show
+    opacity 1
+    transform translateY(0)

@@ -217,10 +217,23 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         sp.scale.set(2.9, 0.91, 1);
         return sp;
     }
+    var INTRO = {
+        player: ['玩家', '原版 Java 1.21.11 客戶端，填上地址就能連，不用裝任何模組。'],
+        tailscale: ['Tailscale', '邀請制私人網路。沒被邀請的人連伺服器的門都看不到。'],
+        relay: ['中繼 CT 103', '跑在家裡 Proxmox 的小容器，負責把你的連線轉進伺服器。'],
+        paper: ['Paper 伺服器', '世界本體：出生點半徑 2,000 格預生成地圖、Chunky、FastAsyncWorldEdit、TAB 延遲顯示與白名單。'],
+        backup: ['每日備份', '每天凌晨自動打包三個世界與設定，保留最近 7 份，壞了能回到昨天。'],
+        bot: ['Discord Bot', 'LXC 104 上的面板：即時狀態、白名單申請、許願插件、公告，每 30 秒自動更新。']
+    };
     function init() {
         var el = document.getElementById('arch-scene');
         if (!el || el.dataset.archInit || typeof THREE === 'undefined') return;
         el.dataset.archInit = '1';
+        el.style.position = 'relative';
+        var intro = document.createElement('div');
+        intro.className = 'arch-intro';
+        intro.innerHTML = '<strong>點任一區塊看介紹</strong><span>也可以拖曳旋轉場景</span>';
+        el.appendChild(intro);
         var W = el.clientWidth || 560, H = 460;
         var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -293,18 +306,52 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         var dotPos = new Float32Array(flowPts.length * 3);
         dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPos, 3));
         group.add(new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0x86cdff, size: 0.11, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })));
-        document.querySelectorAll('.arch-list button').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('.arch-list button').forEach(function (b) {
-                    b.classList.toggle('active', b === btn);
-                });
-                Object.keys(meshes).forEach(function (id) {
-                    var m = meshes[id], on = id === btn.dataset.arch;
-                    m.userData.mat.emissiveIntensity = on ? 0.5 : 0.16;
-                    m.userData.edges.material.opacity = on ? 1 : 0.75;
-                    m.scale.setScalar(on ? 1.09 : 1);
-                });
+        var ring = new THREE.Mesh(
+            new THREE.TorusGeometry(1.85, 0.022, 10, 90),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+        ring.rotation.x = Math.PI / 2;
+        ring.visible = false;
+        group.add(ring);
+        var selectedId = null;
+        function select(id) {
+            selectedId = id;
+            document.querySelectorAll('.arch-list button').forEach(function (b) {
+                b.classList.toggle('active', b.dataset.arch === id);
             });
+            Object.keys(meshes).forEach(function (mid) {
+                var m = meshes[mid], on = mid === id;
+                m.userData.mat.emissiveIntensity = on ? 0.55 : 0.16;
+                m.userData.edges.material.opacity = on ? 1 : 0.75;
+                m.scale.setScalar(on ? 1.1 : 1);
+            });
+            var m = meshes[id];
+            ring.visible = true;
+            ring.position.copy(m.position);
+            ring.material.color.setHex(m.userData.color);
+            intro.innerHTML = '<strong>' + INTRO[id][0] + '</strong><span>' + INTRO[id][1] + '</span>';
+            intro.classList.add('show');
+        }
+        document.querySelectorAll('.arch-list button').forEach(function (btn) {
+            btn.addEventListener('click', function () { select(btn.dataset.arch); });
+        });
+        var raycaster = new THREE.Raycaster();
+        var downAt = null;
+        el.addEventListener('pointerdown', function (e) { downAt = [e.clientX, e.clientY]; });
+        el.addEventListener('pointerup', function (e) {
+            if (!downAt) return;
+            var moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
+            downAt = null;
+            if (moved > 6) return;
+            var rect = el.getBoundingClientRect();
+            var mouse = new THREE.Vector2(
+                ((e.clientX - rect.left) / rect.width) * 2 - 1,
+                -((e.clientY - rect.top) / rect.height) * 2 + 1);
+            raycaster.setFromCamera(mouse, camera);
+            var hits = raycaster.intersectObjects(Object.values(meshes));
+            if (hits.length) {
+                var id = Object.keys(meshes).find(function (k) { return meshes[k] === hits[0].object; });
+                if (id) select(id);
+            }
         });
         var dragging = false, px = 0, py = 0, rotY = -0.35, rotX = 0.12, tRotY = rotY, tRotX = rotX, idle = 0;
         el.addEventListener('pointerdown', function (e) {
@@ -326,6 +373,21 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             parX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.7;
             parY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.45;
         });
+        var beam = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.035, 0.035, 6.4, 10, 1, true),
+            new THREE.MeshBasicMaterial({ color: 0x86cdff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        group.add(beam);
+        var riseGeo = new THREE.BufferGeometry();
+        var risePos = new Float32Array(140 * 3);
+        for (var ri = 0; ri < 140; ri++) {
+            risePos[ri * 3] = (Math.random() - 0.5) * 7 + 0.8;
+            risePos[ri * 3 + 1] = Math.random() * 7 - 3.5;
+            risePos[ri * 3 + 2] = (Math.random() - 0.5) * 4;
+        }
+        riseGeo.setAttribute('position', new THREE.BufferAttribute(risePos, 3));
+        group.add(new THREE.Points(riseGeo, new THREE.PointsMaterial({ color: 0xbfe3ff, size: 0.05, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })));
+        var pl1 = new THREE.PointLight(0x2b8fff, 1.1, 12); pl1.position.set(-3, 2, 3); scene.add(pl1);
+        var pl2 = new THREE.PointLight(0xffd84d, 0.8, 10); pl2.position.set(4, -1, 3); scene.add(pl2);
         var clock = new THREE.Clock();
         (function animate() {
             if (!document.body.contains(el)) return;
@@ -345,6 +407,18 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 dotPos[i * 3] = pt.x; dotPos[i * 3 + 1] = pt.y; dotPos[i * 3 + 2] = pt.z;
             });
             dotGeo.attributes.position.needsUpdate = true;
+            for (var ri2 = 0; ri2 < 140; ri2++) {
+                risePos[ri2 * 3 + 1] += 0.008;
+                if (risePos[ri2 * 3 + 1] > 3.6) risePos[ri2 * 3 + 1] = -3.5;
+            }
+            riseGeo.attributes.position.needsUpdate = true;
+            beam.material.opacity = 0.26 + Math.sin(t * 2.2) * 0.1;
+            if (ring.visible && selectedId) {
+                ring.position.y = meshes[selectedId].position.y;
+                var pulse = 1 + Math.sin(t * 3) * 0.05;
+                ring.scale.set(pulse, pulse, 1);
+                ring.rotation.z = t * 0.7;
+            }
             camera.position.x += ((5.0 + parX) - camera.position.x) * 0.04;
             camera.position.y += ((2.6 - parY) - camera.position.y) * 0.04;
             camera.lookAt(1.15, 0, 0);
