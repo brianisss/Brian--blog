@@ -182,3 +182,40 @@ function sweepPjaxGhosts() {
 }
 setInterval(sweepPjaxGhosts, 400);
 document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGhosts, 750); });
+
+/* 架構圖：點清單高亮對應層、拖曳旋轉 */
+(function archDiagram() {
+    function init() {
+        var scene = document.getElementById('arch-scene');
+        var world = document.getElementById('arch-world');
+        if (!scene || !world || scene.dataset.archInit) return;
+        scene.dataset.archInit = '1';
+        document.querySelectorAll('.arch-list button').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.arch-list button, .arch-layer, .arch-side').forEach(function (el) {
+                    el.classList.toggle('active', el.dataset.arch === btn.dataset.arch);
+                });
+            });
+        });
+        var dragging = false, startX = 0, rotZ = -37;
+        scene.addEventListener('pointerdown', function (e) {
+            dragging = true; startX = e.clientX;
+            world.classList.add('dragging');
+            scene.setPointerCapture(e.pointerId);
+        });
+        scene.addEventListener('pointermove', function (e) {
+            if (!dragging) return;
+            var z = Math.max(-70, Math.min(-8, rotZ + (e.clientX - startX) * 0.25));
+            world.style.transform = 'rotateX(57deg) rotateZ(' + z + 'deg)';
+            world.dataset.rotZ = z;
+        });
+        ['pointerup', 'pointercancel'].forEach(function (ev) {
+            scene.addEventListener(ev, function () {
+                dragging = false;
+                rotZ = Number(world.dataset.rotZ || rotZ);
+            });
+        });
+    }
+    init();
+    document.addEventListener('pjax:complete', function () { setTimeout(init, 60); });
+})();

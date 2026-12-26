@@ -718,3 +718,119 @@ html.style-transitioning body *:not(canvas):not(#schale-boot-screen):not(#schale
 html[data-style=arknights] header .navItemTitle
 html[data-style=arknights] header #search-input
   text-shadow 0 1px 6px rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.45)
+
+/* 伺服器架構 3D 分層圖 */
+.arch-wrap
+  display grid
+  grid-template-columns 1fr 300px
+  gap 8px 36px
+  align-items center
+.arch-scene
+  height 420px
+  perspective 1300px
+  cursor grab
+  touch-action none
+  &:active
+    cursor grabbing
+.arch-world
+  position relative
+  width 340px
+  height 220px
+  margin 96px auto 0
+  transform-style preserve-3d
+  transform rotateX(57deg) rotateZ(-37deg)
+  animation archSway 9s ease-in-out infinite alternate
+  &.dragging
+    animation none
+@keyframes archSway
+  from
+    transform rotateX(57deg) rotateZ(-43deg)
+  to
+    transform rotateX(57deg) rotateZ(-31deg)
+.arch-layer
+  position absolute
+  inset 0
+  display flex
+  flex-direction column
+  align-items center
+  justify-content center
+  gap 5px
+  border 1px solid rgba(134, 205, 255, 0.55)
+  background rgba(13, 18, 23, 0.72)
+  color #f2f4f6
+  transform translateZ(var(--z))
+  transition transform .5s cubic-bezier(.22, 1, .36, 1), background .35s ease, border-color .35s ease
+  span
+    font-family 'Noto Serif TC', serif
+    font-weight 900
+    font-size 1.25rem
+    letter-spacing .08em
+  small
+    font-family 'JetBrains Mono', monospace
+    font-size .68rem
+    letter-spacing .14em
+    color #9aa3ad
+  &.active
+    background rgba(43, 143, 255, 0.34)
+    border-color #86cdff
+    transform translateZ(calc(var(--z) + 26px))
+.arch-side
+  position absolute
+  width 190px
+  height 110px
+  right -215px
+  top 55px
+  display flex
+  flex-direction column
+  align-items center
+  justify-content center
+  gap 5px
+  border 1px dashed rgba(255, 216, 77, 0.6)
+  background rgba(13, 18, 23, 0.72)
+  color #f2f4f6
+  transform translateZ(100px)
+  transition background .35s ease, border-color .35s ease
+  span
+    font-family 'Noto Serif TC', serif
+    font-weight 900
+    font-size 1.05rem
+  small
+    font-family 'JetBrains Mono', monospace
+    font-size .64rem
+    letter-spacing .12em
+    color #9aa3ad
+  &.active
+    background rgba(255, 216, 77, 0.26)
+    border-color #ffd84d
+.arch-list
+  display flex
+  flex-direction column
+  button
+    text-align left
+    background transparent
+    border none
+    border-bottom 1px solid rgba(127, 140, 155, 0.3)
+    padding 13px 4px
+    cursor pointer
+    color inherit
+    font inherit
+    strong
+      display block
+      margin-bottom 3px
+    span
+      font-size .86rem
+      line-height 1.7
+      opacity .78
+    &.active strong
+      color #2b8fff
+@media (max-width 900px)
+  .arch-wrap
+    grid-template-columns 1fr
+  .arch-scene
+    height 380px
+  .arch-world
+    width 280px
+    height 185px
+  .arch-side
+    right -150px
+    width 150px

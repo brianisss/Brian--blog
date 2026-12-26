@@ -57,4 +57,28 @@ date: 2026-12-26 14:45:00
   </div>
 </section>
 
+<section class="sv-block sv-reveal">
+  <div class="sv-kicker">04 — 架構</div>
+  <div class="arch-wrap">
+    <div class="arch-scene" id="arch-scene" title="拖曳旋轉">
+      <div class="arch-world" id="arch-world">
+        <div class="arch-layer" data-arch="player" style="--z:200px"><span>玩家</span><small>Java 1.21.11</small></div>
+        <div class="arch-layer" data-arch="tailscale" style="--z:150px"><span>Tailscale</span><small>私人網路</small></div>
+        <div class="arch-layer" data-arch="relay" style="--z:100px"><span>中繼 CT 103</span><small>Proxmox · 100.101.123.102</small></div>
+        <div class="arch-layer" data-arch="paper" style="--z:50px"><span>Paper 伺服器</span><small>世界 · 插件 · 白名單</small></div>
+        <div class="arch-layer" data-arch="backup" style="--z:0px"><span>每日備份</span><small>保留最近 7 份</small></div>
+        <div class="arch-side" data-arch="bot"><span>Discord Bot</span><small>LXC 104 · 狀態面板</small></div>
+      </div>
+    </div>
+    <div class="arch-list">
+      <button type="button" data-arch="player"><strong>玩家</strong><span>原版 Java 客戶端，填地址就能連。</span></button>
+      <button type="button" data-arch="tailscale"><strong>Tailscale</strong><span>邀請制私人網路，外面掃不到這個伺服器。</span></button>
+      <button type="button" data-arch="relay"><strong>中繼 CT 103</strong><span>跑在家裡 Proxmox 的小容器，把連線轉進伺服器。</span></button>
+      <button type="button" data-arch="paper"><strong>Paper 伺服器</strong><span>世界、Chunky 預生成地圖、FastAsyncWorldEdit 與白名單都在這層。</span></button>
+      <button type="button" data-arch="bot"><strong>Discord Bot</strong><span>LXC 104 上的面板：狀態、白名單申請、許願插件，每 30 秒更新。</span></button>
+      <button type="button" data-arch="backup"><strong>每日備份</strong><span>每天凌晨打包三個世界與設定，保留最近 7 份。</span></button>
+    </div>
+  </div>
+</section>
+
 </div>
