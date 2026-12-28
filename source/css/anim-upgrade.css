@@ -384,3 +384,238 @@ body { will-change: auto; }
   /* 文章圖與封面不拉伸 */
   article img, .recent-post img { object-fit: cover; }
 }
+
+/* ---------- 15. 手機版留白舒適度（2026-12-29 使用者回報太擠） ----------
+   只動 ≤768px 排版間距，桌面不動；雙模式通用（不改配色/字體語彙）。
+   擠的來源：main 左右只 12px、卡片 margin -1px 上下貼死、
+   卡片內距 13/15px、行高 1.5、aside 貼邊、底部浮動鈕 40px 無間距
+   疊在內容上、/server/ hero 與數據列間距緊、背景帶狀圖過高。 */
+@media (max-width: 768px) {
+  /* 內容左右留白：12px → 20px；底部留安全距離不被浮動鈕遮 */
+  main {
+    padding: 0 20px !important;
+    box-sizing: border-box;
+  }
+  article {
+    padding: 8px 0 120px !important;
+  }
+  article #post-bg {
+    padding: 18px 2px 0 !important;
+  }
+
+  /* 側邊欄（手機堆疊在內容上方）：給呼吸空間，不要貼邊擠成一團 */
+  aside {
+    padding: 30px 2px 6px !important;
+  }
+  aside h1 {
+    font-size: 2rem !important;
+    line-height: 1.3;
+    margin: 0 0 12px !important;
+  }
+  #description {
+    line-height: 1.75;
+    margin-bottom: 18px;
+  }
+  #description p { margin: 0; }
+  #total { line-height: 2; margin-bottom: 8px; }
+  aside footer { padding: 18px 0 6px !important; }
+
+  /* 文章列表：卡片之間拉開（原本 -1px 貼死），內距加大 */
+  .posts {
+    margin-top: 20px;
+    padding-bottom: 24px;
+  }
+  .recent-post {
+    padding: 24px 22px !important;
+    margin-bottom: 18px !important;
+  }
+  .recent-post .recent-info {
+    line-height: 1.9;
+    margin-bottom: 6px;
+  }
+  .recent-post h1,
+  .recent-post .recent-title {
+    font-size: 1.38rem;
+    line-height: 1.45;
+    padding-top: 8px !important;
+    margin-bottom: 4px;
+  }
+  .recent-post hr { margin: 16px 0 14px; }
+  .recent-excerpt p {
+    line-height: 1.78 !important;
+    margin: 0 0 12px;
+  }
+  .recent-post .read-more {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 0;
+  }
+
+  /* 文章頁正文：行高與段距放鬆 */
+  #post-title { margin-bottom: 22px; }
+  #post-title h1 {
+    font-size: 1.65rem;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+  #post-info { line-height: 2; }
+  #post-content {
+    font-size: 1.02rem;
+  }
+  #post-content p {
+    line-height: 1.82 !important;
+    margin: 0 0 1.15em !important;
+  }
+  #post-content h1, #post-content h2, #post-content h3,
+  #post-content h4, #post-content h5, #post-content h6 {
+    line-height: 1.5;
+    margin: 1.7em 0 .75em !important;
+    padding: 0 !important;
+  }
+  #post-content li { margin-bottom: .55em; line-height: 1.78; }
+  #post-content blockquote {
+    margin: 1.4em 0 !important;
+    padding: 14px 18px !important;
+    line-height: 1.78;
+  }
+  #post-content img { margin: 20px auto !important; }
+  #post-content pre { padding: 16px !important; line-height: 1.65; }
+
+  /* 首頁伺服器入口卡：內距與標題平衡，觸控區 ≥44px */
+  .server-entry {
+    padding: 28px 24px !important;
+    gap: 16px !important;
+    margin-bottom: 22px !important;
+  }
+  .server-entry .server-entry-title {
+    font-size: 1.48rem;
+    margin: 6px 0 6px;
+  }
+  .server-entry .server-entry-sub { line-height: 1.7; }
+  .server-entry .server-entry-btn {
+    min-height: 44px;
+    align-items: center;
+    padding-top: 8px;
+  }
+
+  /* /server/：hero 不塞滿、數據列改 2 欄格、地址框整寬堆疊 */
+  .server-page .sv-hero {
+    padding: 38px 0 34px !important;
+    margin-bottom: 42px !important;
+  }
+  .server-page .sv-kicker { margin-bottom: 18px !important; }
+  .server-page .sv-title {
+    font-size: clamp(1.95rem, 8.4vw, 2.45rem) !important;
+    line-height: 1.32 !important;
+    margin-bottom: 18px !important;
+  }
+  .server-page .sv-sub {
+    line-height: 1.88 !important;
+    margin-bottom: 28px !important;
+  }
+  .server-page .sv-addr {
+    display: flex !important;
+    width: 100%;
+    box-sizing: border-box;
+    gap: 12px !important;
+    padding: 8px 8px 8px 20px !important;
+  }
+  .server-page .sv-addr code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    align-self: center;
+  }
+  .server-page .sv-addr button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 10px 20px !important;
+  }
+  .server-page .sv-stats {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 20px !important;
+    margin-top: 36px !important;
+    padding-top: 28px !important;
+  }
+  .server-page .sv-stats strong { font-size: 1.38rem !important; }
+  .server-page .sv-stats > div { gap: 6px !important; }
+  .server-page .sv-block { margin-bottom: 54px !important; }
+  .server-page .sv-row {
+    padding: 24px 2px !important;
+    gap: 10px !important;
+  }
+  .server-page .sv-row p { line-height: 1.88 !important; }
+  .server-page .sv-steps li {
+    padding: 24px 2px !important;
+    gap: 18px !important;
+  }
+  .server-page .sv-steps li p { line-height: 1.88 !important; }
+  .arch-scene { height: 340px !important; }
+  .arch-list button {
+    padding: 18px 2px !important;
+    min-height: 44px;
+  }
+  .arch-list button span { line-height: 1.78; }
+
+  /* 底部浮動鈕：44px 觸控目標、彼此留 8px、安全區距離、半透明底不糊內容 */
+  .bottom-btn {
+    padding: 0 !important;
+  }
+  .bottom-btn > div {
+    right: 16px !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .bottom-btn a {
+    width: 44px !important;
+    height: 44px !important;
+    line-height: 44px !important;
+    padding: 0 !important;
+    border-radius: 50%;
+    background: var(--theme-bg-trans0, rgba(13, 18, 23, .82));
+    border: 1px solid rgba(127, 140, 155, .38);
+    box-sizing: border-box;
+  }
+  .bottom-btn a:nth-last-child(1) { bottom: 0 !important; }
+  .bottom-btn a:nth-last-child(2) { bottom: 52px !important; }
+  .bottom-btn a:nth-last-child(3) { bottom: 104px !important; }
+  .bottom-btn a:nth-last-child(4) { bottom: 156px !important; }
+  .bottom-btn a:nth-last-child(5) { bottom: 208px !important; }
+  .bottom-btn a:nth-last-child(6) { bottom: 260px !important; }
+
+  /* 導航鈕與分頁：觸控目標 ≥44px */
+  .navBtn {
+    width: 44px !important;
+    height: 44px !important;
+    top: 10px !important;
+    left: 12px !important;
+  }
+  #paginator { margin: 28px 0 8px !important; }
+  #paginator a, #paginator span {
+    display: inline-block;
+    min-width: 44px;
+    min-height: 44px;
+    line-height: 44px;
+    padding: 0 14px !important;
+    margin: 0 8px 8px 0 !important;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .search-popup {
+    width: calc(100vw - 40px) !important;
+    max-width: 360px !important;
+  }
+
+  /* 背景帶狀圖縮一點高，內容區不被圖壓著（230% → 200%） */
+  body,
+  .theme-background-transition {
+    background-size: 200% auto !important;
+    background-position: center 8% !important;
+  }
+}
+@media (max-width: 768px) {
+  /* 浮動鈕圖示尺寸配合 44px 圓鈕（BA 文字有 inline 12px 不受影響） */
+  .bottom-btn a#to-top { font-size: 24px !important; }
+  .bottom-btn a .tocBtnIconBar { left: 9px; }
+}
