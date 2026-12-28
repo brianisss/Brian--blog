@@ -96,7 +96,7 @@ script.
       var __s = null;
       try { __s = window.localStorage.getItem('schale-style'); } catch (error) {}
       if (__s === 'arknights') {
-        root.style.setProperty('--light-background', "url('https://media.prts.wiki/6/63/%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png')");
+        root.style.setProperty('--light-background', "url('https://media.prts.wiki/thumb/6/63/%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png/800px-%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png')");
         root.style.setProperty('--dark-background', "url('https://img.moegirl.org.cn/common/5/5e/Ak_bg_corridor.png')");
         return Promise.resolve();
       }
@@ -117,7 +117,7 @@ script.
     var __style = null;
     try { __style = window.localStorage.getItem('schale-style'); } catch (error) {}
     if (__style === 'arknights') {
-      root.style.setProperty('--light-background', "url('https://media.prts.wiki/6/63/%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png')");
+      root.style.setProperty('--light-background', "url('https://media.prts.wiki/thumb/6/63/%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png/800px-%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png')");
       root.style.setProperty('--dark-background', "url('https://img.moegirl.org.cn/common/5/5e/Ak_bg_corridor.png')");
     } else {
       setBackground(currentIndex);
@@ -137,14 +137,14 @@ script.
   })();
 
 style.
-  #schale-boot-screen{position:fixed;inset:0;z-index:9999;background:#0d1217;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .6s cubic-bezier(.22,1,.36,1)}
+  #schale-boot-screen{position:fixed;inset:0;z-index:9999;background:#0d1217;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .35s cubic-bezier(.22,1,.36,1)}
   #schale-boot-screen.boot-exit{opacity:0;pointer-events:none}
-  #schale-boot-screen .boot-content{text-align:center;animation:bootFadeUp .55s cubic-bezier(.22,1,.36,1) both;transition:opacity .45s ease,transform .45s ease}
+  #schale-boot-screen .boot-content{text-align:center;animation:bootFadeUp .35s cubic-bezier(.22,1,.36,1) both;transition:opacity .25s ease,transform .25s ease}
   #schale-boot-screen.boot-exit .boot-content{opacity:0;transform:translateY(-8px) scale(.985)}
   #schale-boot-screen .boot-title{font-family:'Noto Serif TC',serif;font-weight:900;font-size:2.4rem;letter-spacing:.34em;margin-right:-.34em;color:#f2f4f6}
   #schale-boot-screen .boot-sub{margin-top:8px;font-size:.8rem;letter-spacing:.5em;margin-right:-.5em;color:#9aa3ad}
   #schale-boot-screen .boot-progress{width:160px;height:1px;margin:26px auto 0;background:rgba(255,255,255,.16);overflow:hidden}
-  #schale-boot-screen .boot-bar{display:block;height:100%;width:0;background:#86cdff;animation:schaleBootBar 1.05s cubic-bezier(.22,1,.36,1) forwards}
+  #schale-boot-screen .boot-bar{display:block;height:100%;width:0;background:#86cdff;animation:schaleBootBar .55s cubic-bezier(.22,1,.36,1) forwards}
   @keyframes schaleBootBar{from{width:0}to{width:100%}}
   @keyframes bootFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 link(rel="preload", as="font", crossorigin="anonymous", href=url_for('font/JetBrainsMono-Regular.woff2'))
@@ -155,7 +155,7 @@ script.
   try{document.documentElement.setAttribute("data-style",localStorage.getItem("schale-style")||"ba")}catch(e){}
 link(rel="stylesheet", href=url_for("css/arknights.css") + "?v=20261228a")
 link#ark-original-css(rel="stylesheet", href=url_for("css/arknights-original.css") + "?v=1.15.0b")
-link(rel="stylesheet", href=url_for("css/anim-upgrade.css") + "?v=20261228e")
+link(rel="stylesheet", href=url_for("css/anim-upgrade.css") + "?v=20261229a")
 script.
   document.getElementById("ark-original-css").disabled=document.documentElement.getAttribute("data-style")!=="arknights";
 style.

@@ -19,7 +19,7 @@ html.vt-circle::view-transition-old(root) {
   z-index: 1;
 }
 html.vt-circle::view-transition-new(root) {
-  animation: vtCircleReveal .68s var(--anim-ease) both;
+  animation: vtCircleReveal .38s var(--anim-ease) both;
   z-index: 2;
 }
 @keyframes vtCircleReveal {
@@ -29,16 +29,16 @@ html.vt-circle::view-transition-new(root) {
 
 /* ---------- 2. PJAX 共享元素變形 ---------- */
 ::view-transition-group(post-title-morph) {
-  animation-duration: .58s;
+  animation-duration: .34s;
   animation-timing-function: var(--anim-ease);
 }
 ::view-transition-old(post-title-morph),
 ::view-transition-new(post-title-morph) {
-  animation-duration: .58s;
+  animation-duration: .34s;
   mix-blend-mode: normal;
 }
-html.vt-morph::view-transition-old(root) { animation: vtFadeOut .4s ease both; }
-html.vt-morph::view-transition-new(root) { animation: vtFadeIn .55s var(--anim-ease) both; }
+html.vt-morph::view-transition-old(root) { animation: vtFadeOut .2s ease both; }
+html.vt-morph::view-transition-new(root) { animation: vtFadeIn .3s var(--anim-ease) both; }
 @keyframes vtFadeOut { to { opacity: 0; } }
 @keyframes vtFadeIn { from { opacity: 0; transform: translateY(16px); } }
 
@@ -55,7 +55,7 @@ html.vt-morph::view-transition-new(root) { animation: vtFadeIn .55s var(--anim-e
   visibility: hidden;
   background: linear-gradient(160deg, #0d2c52 0%, #0a1f3d 55%, #071426 100%);
   clip-path: polygon(0 28px, 100% 0, 100% calc(100% - 28px), 0 100%);
-  transition: transform .34s var(--anim-ease), visibility 0s .78s;
+  transition: transform .22s var(--anim-ease), visibility 0s .46s;
 }
 html[data-style="arknights"] #nav-curtain {
   background: linear-gradient(160deg, #1a1a1c 0%, #101012 60%, #0a0a0b 100%);
@@ -63,7 +63,7 @@ html[data-style="arknights"] #nav-curtain {
 #nav-curtain.on {
   transform: translateY(0);
   visibility: visible;
-  transition: transform .34s var(--anim-ease), visibility 0s;
+  transition: transform .22s var(--anim-ease), visibility 0s;
 }
 #nav-curtain .curtain-inner { text-align: center; color: #eaf4ff; }
 html[data-style="arknights"] #nav-curtain .curtain-inner { color: #f4f5f6; }
@@ -84,7 +84,7 @@ html[data-style="arknights"] #nav-curtain .curtain-kicker { color: #ffee22; }
   margin-right: -.18em;
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity .3s ease .08s, transform .38s var(--anim-ease) .08s;
+  transition: opacity .18s ease .03s, transform .22s var(--anim-ease) .03s;
 }
 #nav-curtain.on .curtain-name { opacity: 1; transform: translateY(0); }
 #nav-curtain .curtain-line {
@@ -93,7 +93,7 @@ html[data-style="arknights"] #nav-curtain .curtain-kicker { color: #ffee22; }
   margin: 18px auto 0;
   background: var(--anim-accent);
   transform: scaleX(0);
-  transition: transform .42s var(--anim-ease) .12s;
+  transition: transform .24s var(--anim-ease) .05s;
 }
 #nav-curtain.on .curtain-line { transform: scaleX(1); }
 
@@ -133,16 +133,16 @@ html[data-style="arknights"] #read-progress {
   transform: translateY(0);
 }
 .anim-play .anim-line-inner {
-  animation: lineRise .85s var(--anim-ease) both;
-  animation-delay: calc(var(--line-i, 0) * 110ms + var(--hero-delay, 0ms));
+  animation: lineRise .45s var(--anim-ease) both;
+  animation-delay: calc(var(--line-i, 0) * 45ms + var(--hero-delay, 0ms));
 }
 @keyframes lineRise {
   from { transform: translateY(112%); }
   to { transform: translateY(0); }
 }
 .anim-play .hero-fade-item {
-  animation: heroFade .8s var(--anim-ease) both;
-  animation-delay: calc(var(--hero-delay, 0ms) + 260ms);
+  animation: heroFade .4s var(--anim-ease) both;
+  animation-delay: calc(var(--hero-delay, 0ms) + 110ms);
 }
 @keyframes heroFade {
   from { opacity: 0; transform: translateY(16px); }
@@ -189,7 +189,7 @@ html[data-style="arknights"] #read-progress {
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    transition: opacity .35s ease;
+    transition: opacity .2s ease;
     background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
       rgba(43, 143, 255, .14), rgba(43, 143, 255, 0) 62%);
   }
@@ -200,7 +200,7 @@ html[data-style="arknights"] #read-progress {
   }
   .recent-post:hover::before, .server-entry:hover::before { opacity: 1; }
   .recent-post, .server-entry {
-    transition: transform .45s var(--anim-ease), filter .45s ease, opacity .45s ease;
+    transition: transform .28s var(--anim-ease), filter .28s ease, opacity .28s ease;
   }
   .posts:hover .recent-post:not(:hover) {
     filter: blur(1.6px) grayscale(.45);
@@ -210,12 +210,12 @@ html[data-style="arknights"] #read-progress {
     filter: blur(1.2px) grayscale(.4);
     opacity: .7;
   }
-  .arch-list button { transition: filter .4s ease, opacity .4s ease, background .25s ease; }
+  .arch-list button { transition: filter .25s ease, opacity .25s ease, background .18s ease; }
 }
 
 /* ---------- 8. 彈簧緩動微反饋 ---------- */
 .bottom-btn a, .sv-addr button, .server-entry-btn, #paginator a {
-  transition: transform .42s var(--anim-spring), background-color .25s ease, color .25s ease;
+  transition: transform .3s var(--anim-spring), background-color .18s ease, color .18s ease;
 }
 .bottom-btn a:active, .sv-addr button:active { transform: scale(.9); }
 @media (hover: hover) and (pointer: fine) {
@@ -224,7 +224,7 @@ html[data-style="arknights"] #read-progress {
 }
 
 /* ---------- 9. /server/ 數據列點亮（GSAP 或 IO 觸發） ---------- */
-.sv-stats > div { transition: opacity .5s ease, transform .5s var(--anim-ease); }
+.sv-stats > div { transition: opacity .3s ease, transform .3s var(--anim-ease); }
 .sv-stats > div.stat-dim { opacity: .35; transform: translateY(6px); }
 .sv-stats > div.stat-lit { opacity: 1; transform: translateY(0); }
 .sv-stats strong { font-variant-numeric: tabular-nums; }
@@ -342,19 +342,45 @@ body { will-change: auto; }
   .arch-world { animation: none !important; }
   .bgm-waves .wave-bar { animation: none !important; }
   /* 換頁過場手機只淡入淡出，不整頁位移 */
-  html .pjax-out { animation: pjaxFadeMobile .22s ease forwards !important; }
-  html .pjax-in { animation: pjaxFadeMobileIn .3s ease backwards !important; }
+  html .pjax-out { animation: pjaxFadeMobile .14s ease forwards !important; }
+  html .pjax-in { animation: pjaxFadeMobileIn .2s ease backwards !important; }
   /* 共享元素變形：快照不做 translateY，避免整頁跳一下 */
   html.vt-morph::view-transition-new(root) {
-    animation: vtFadeInMobile .35s ease both !important;
+    animation: vtFadeInMobile .22s ease both !important;
   }
-  ::view-transition-group(post-title-morph) { animation-duration: .4s; }
+  ::view-transition-group(post-title-morph) { animation-duration: .3s; }
   /* hero 揭示縮短距離與時間，減少 subpixel 抖動感 */
-  .anim-play .anim-line-inner { animation-duration: .55s; }
-  .anim-play .hero-fade-item { animation-duration: .5s; }
+  .anim-play .anim-line-inner { animation-duration: .4s; }
+  .anim-play .hero-fade-item { animation-duration: .35s; }
   /* 圖片防 CLS：不超出容器、高度自動 */
   img { max-width: 100%; height: auto; }
 }
 @keyframes pjaxFadeMobile { from { opacity: 1; } to { opacity: 0; } }
 @keyframes pjaxFadeMobileIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes vtFadeInMobile { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 14. 錄影回報修復（2026-12-29）：圖片比例/卡頓/過場 ----------
+   手機背景：橫圖 cover 在直屏會放大 3 倍裁切（Rhodes Island 字被切）。
+   改帶狀完整顯示：寬度 230% 讓圖高約 62vh，上下以主題色銜接，
+   不拉伸、不過度放大，圖中文字完整可見。 */
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
+  body {
+    background-size: 230% auto !important;
+    background-position: center 12% !important;
+    background-repeat: no-repeat !important;
+  }
+  .theme-background-transition {
+    background-size: 230% auto !important;
+    background-position: center 12% !important;
+    background-repeat: no-repeat !important;
+  }
+  /* 常駐光環裝飾手機停掉，省合成層 */
+  .halo-deco { display: none !important; }
+  /* 架構圖介紹卡：手機縮小貼底，不遮場景標籤 */
+  .arch-intro {
+    left: 8px !important; right: 8px !important; bottom: 8px !important;
+    padding: 8px 12px !important; font-size: .82rem;
+  }
+  /* 文章圖與封面不拉伸 */
+  article img, .recent-post img { object-fit: cover; }
+}

@@ -7,10 +7,10 @@
         if (done) return;
         done = true;
         boot.classList.add('boot-exit');
-        setTimeout(function () { boot.remove(); }, 650);
+        setTimeout(function () { boot.remove(); }, 380);
     }
     boot.addEventListener('click', finish);
-    setTimeout(finish, 1150);
+    setTimeout(finish, 600);
     setTimeout(finish, 3500);
 })();
 
@@ -52,7 +52,7 @@
             var io = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry, i) {
                     if (entry.isIntersecting) {
-                        entry.target.style.transitionDelay = (i * 90) + 'ms';
+                        entry.target.style.transitionDelay = (i * 45) + 'ms';
                         entry.target.classList.add('sv-in');
                         io.unobserve(entry.target);
                     }
@@ -106,7 +106,7 @@
 window.StyleMode = (function () {
     function apply(style) {
         document.documentElement.classList.add('style-transitioning');
-        setTimeout(function () { document.documentElement.classList.remove('style-transitioning'); }, 650);
+        setTimeout(function () { document.documentElement.classList.remove('style-transitioning'); }, 400);
         document.documentElement.setAttribute('data-style', style);
         var menuMap = { 'Home': '首頁', 'Archives': '文章', 'Server': '伺服器' };
         document.querySelectorAll('.navItemTitle').forEach(function (el) {
@@ -129,7 +129,7 @@ window.StyleMode = (function () {
         try { localStorage.setItem('schale-style', style); } catch (e) {}
         var root = document.documentElement;
         if (style === 'arknights') {
-            root.style.setProperty('--light-background', "url('https://media.prts.wiki/6/63/%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png')");
+            root.style.setProperty('--light-background', "url('https://media.prts.wiki/thumb/6/63/%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png/800px-%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png')");
             root.style.setProperty('--dark-background', "url('https://img.moegirl.org.cn/common/5/5e/Ak_bg_corridor.png')");
         } else if (window.__restoreBackground) {
             window.__restoreBackground();
@@ -167,10 +167,10 @@ window.StyleMode = (function () {
                 requestAnimationFrame(function () {
                     setTimeout(function () {
                         fade.classList.remove('on');
-                        setTimeout(function () { delete fade.dataset.busy; }, 750);
-                    }, 60);
+                        setTimeout(function () { delete fade.dataset.busy; }, 380);
+                    }, 30);
                 });
-            }, 460);
+            }, 170);
         }
     };
 })();
@@ -276,7 +276,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         intro.className = 'arch-intro';
         intro.innerHTML = '<strong>點任一元件看介紹</strong><span>也可以拖曳旋轉場景</span>';
         el.appendChild(intro);
-        var W = el.clientWidth || 560, H = 460;
+        var W = el.clientWidth || 560, H = W < 520 ? 420 : 460;
         var renderer;
         try {
             renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -289,13 +289,13 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         window.__archRenderer = renderer;
         var fb = el.querySelector('.arch-fallback');
         if (fb) fb.remove();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.matchMedia('(pointer: fine)').matches ? 2 : 1.5));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.matchMedia('(pointer: fine)').matches ? 2 : 1.25));
         renderer.setSize(W, H);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         el.appendChild(renderer.domElement);
         var scene = new THREE.Scene();
-        var aspect = W / H, d = 3.05;
+        var aspect = W / H, d = Math.max(3.05, 4.75 / aspect); /* 手機 aspect 小，d 放大才框得住兩側節點與標籤 */
         var camera = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 0.1, 100);
         camera.position.set(2.6, 4.6, 11);
         camera.lookAt(0, -0.2, 0);
@@ -303,7 +303,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         var key = new THREE.DirectionalLight(0xfff2df, 0.95);
         key.position.set(5, 9, 6);
         key.castShadow = true;
-        key.shadow.mapSize.set(1024, 1024);
+        key.shadow.mapSize.set(W < 520 ? 512 : 1024, W < 520 ? 512 : 1024);
         key.shadow.camera.left = -6; key.shadow.camera.right = 6;
         key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
         key.shadow.radius = 4;
@@ -461,7 +461,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 .filter(function (h) { return h.object.type === 'Mesh'; });
             if (hits.length && hits[0].object.userData.nodeId) select(hits[0].object.userData.nodeId);
         });
-        camera.zoom = 0.82;
+        camera.zoom = 0.9;
         camera.updateProjectionMatrix();
         var clock = new THREE.Clock();
         var archVisible = true;
@@ -561,7 +561,31 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
     /* ---- 1. 圓形擴散揭示 ---- */
     var vtBusy = false;
     window.__vtCircle = function (btn, applyFn) {
-        if (!vtOK || reduced || vtBusy) return false;
+        if (reduced || vtBusy) return false;
+        if (!pointerFine) {
+            /* 手機：圓形擴散會讓新舊版面重疊雙重曝光（字級不同疊影）。
+               改快速遮罩切換：120ms 蓋住、換、180ms 掀開，短而乾淨。 */
+            vtBusy = true;
+            var fade = document.getElementById('style-fade');
+            if (!fade) {
+                fade = document.createElement('div');
+                fade.id = 'style-fade';
+                document.body.appendChild(fade);
+            }
+            fade.style.transition = 'opacity .12s ease';
+            fade.style.background = document.documentElement.getAttribute('theme-mode') === 'light' ? '#eef2f6' : '#0d1217';
+            requestAnimationFrame(function () { fade.classList.add('on'); });
+            setTimeout(function () {
+                applyFn();
+                fade.style.transition = 'opacity .18s ease';
+                requestAnimationFrame(function () {
+                    fade.classList.remove('on');
+                    setTimeout(function () { vtBusy = false; }, 200);
+                });
+            }, 130);
+            return true;
+        }
+        if (!vtOK) return false;
         vtBusy = true;
         var x = window.innerWidth / 2, y = window.innerHeight / 2;
         if (btn) {
@@ -586,7 +610,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         try {
             var vt = document.startViewTransition(function () { applyFn(); });
             vt.finished.then(cleanup, cleanup);
-            setTimeout(cleanup, 1400);
+            setTimeout(cleanup, 700);
         } catch (e) {
             cleanup();
             return false;
@@ -678,7 +702,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                     window.scrollTo(0, 0);
                 });
                 vt.finished.then(finish, finish);
-                setTimeout(finish, 1400);
+                setTimeout(finish, 700);
             } catch (e) {
                 root.classList.remove('vt-morph');
                 newTitle.style.viewTransitionName = '';
@@ -694,10 +718,10 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         if (!pendingMorph) showCurtain(pendingNavName);
     });
     document.addEventListener('pjax:success', function () {
-        setTimeout(hideCurtain, 300);
+        setTimeout(hideCurtain, 60);
     });
     document.addEventListener('pjax:complete', function () {
-        setTimeout(hideCurtain, 120);
+        setTimeout(hideCurtain, 40);
         pendingNavName = '';
     });
     document.addEventListener('pjax:error', hideCurtain);
@@ -778,8 +802,8 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         });
     }
     var boot = document.getElementById('schale-boot-screen');
-    playHero(boot ? 820 : 60);
-    document.addEventListener('pjax:complete', function () { setTimeout(function () { playHero(60); }, 90); });
+    playHero(boot ? 420 : 30);
+    document.addEventListener('pjax:complete', function () { setTimeout(function () { playHero(30); }, 40); });
 
     /* ---- 6. /server/ 數字滾動 + 數據點亮 ---- */
     function initStats() {
@@ -857,7 +881,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 if (top) {
                     e.preventDefault();
                     e.stopPropagation();
-                    lenis.scrollTo(0, { duration: 1.1 });
+                    lenis.scrollTo(0, { duration: 0.7 });
                     return;
                 }
                 var a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -905,7 +929,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 gsap.fromTo(row,
                     { opacity: 0.25, x: desktop ? 36 : 0, y: desktop ? 0 : 18 },
                     {
-                        opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power3.out', clearProps: 'opacity,transform',
+                        opacity: 1, x: 0, y: 0, duration: 0.4, ease: 'power3.out', clearProps: 'opacity,transform',
                         scrollTrigger: { trigger: row, start: 'top 88%' }
                     });
             });
@@ -929,12 +953,12 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                         { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', scale: 1, ease: 'power2.out', duration: 1, clearProps: 'clipPath,scale' })
                       .fromTo('.arch-list button',
                         { opacity: 0.2, x: 44 },
-                        { opacity: 1, x: 0, stagger: 0.16, ease: 'power2.out', duration: 0.8 }, '-=0.45');
+                        { opacity: 1, x: 0, stagger: 0.08, ease: 'power2.out', duration: 0.45 }, '-=0.45');
                 } else {
                     gsap.fromTo(archScene,
                         { opacity: 0.3, y: 26 },
                         {
-                            opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'opacity,transform',
+                            opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'opacity,transform',
                             scrollTrigger: { trigger: archScene, start: 'top 86%' }
                         });
                     /* 保險：ScrollTrigger 沒觸發也不能讓架構圖停在半透明 */

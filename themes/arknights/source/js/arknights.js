@@ -718,7 +718,7 @@ class ColorMode {
                     if (canvasDusts) canvasDusts.play();
                     this.btn.style.pointerEvents = '';
                     this.inChanging = false;
-                }, 760);
+                }, 420);
                 return;
             }
         }
@@ -744,7 +744,7 @@ class ColorMode {
         requestAnimationFrame(() => background.classList.add('is-fading'));
         code.resetMermaid();
         this.syncGiscusTheme();
-        const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 760;
+        const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420;
         window.setTimeout(() => {
             background.remove();
             this.html.classList.remove('theme-changing');
