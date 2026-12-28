@@ -45,7 +45,7 @@ html.vt-morph::view-transition-new(root) { animation: vtFadeIn .55s var(--anim-e
 /* ---------- 3. 換頁幕布（curtain wipe，斜切幾何邊） ---------- */
 #nav-curtain {
   position: fixed;
-  inset: -4vh 0;
+  inset: -40px 0;
   z-index: 9990;
   display: flex;
   align-items: center;
@@ -54,7 +54,7 @@ html.vt-morph::view-transition-new(root) { animation: vtFadeIn .55s var(--anim-e
   transform: translateY(104%);
   visibility: hidden;
   background: linear-gradient(160deg, #0d2c52 0%, #0a1f3d 55%, #071426 100%);
-  clip-path: polygon(0 3.5vh, 100% 0, 100% calc(100% - 3.5vh), 0 100%);
+  clip-path: polygon(0 28px, 100% 0, 100% calc(100% - 28px), 0 100%);
   transition: transform .34s var(--anim-ease), visibility 0s .78s;
 }
 html[data-style="arknights"] #nav-curtain {
@@ -295,3 +295,66 @@ html.nav-curtaining .pjax-in, html.nav-curtaining .pjax-out { animation: none !i
 @media (hover: none), (pointer: coarse) {
   .recent-post, .server-entry { animation: none !important; }
 }
+
+/* ---------- 13. 防抖動修復（2026-12-28 使用者回報不自然抖動） ----------
+   手機優先求穩：固定背景重繪、100vh 跳動、backdrop blur、
+   捲動驅動 transform、常駐無限動畫都是 Android 抖動來源，
+   手機上關掉或簡化；桌面保留效果但清掉常駐 will-change。 */
+/* body 常駐 will-change 會長期佔合成層，桌面也拿掉 */
+body { will-change: auto; }
+/* 進度條改 JS 驅動（main 是內層捲動容器，scroll(root) 追不到） */
+#read-progress { animation: none; }
+
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
+  /* 固定背景在 Android 捲動時逐幀重繪；body 本身不捲，改 scroll 視覺不變 */
+  body {
+    background-attachment: scroll !important;
+    will-change: auto !important;
+  }
+  /* 100vh 隨網址列收放跳動；svh 是穩定小視口高度 */
+  main { height: 100svh !important; }
+  #toc-div { height: 100svh !important; }
+  /* backdrop blur 在手機捲動時逐幀重算，改不透明底 */
+  .search-popup {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(232, 244, 251, 0.97) !important;
+  }
+  .arch-intro {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(8, 12, 17, 0.94) !important;
+  }
+  /* 段落 reveal：手機直接可見，不做 translateY 進場 */
+  .server-page .sv-reveal.sv-anim {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  /* 數據列點亮：手機不位移不淡出 */
+  .sv-stats > div {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  /* 常駐無限動畫手機停掉：架構圖搖擺、BGM 波形 */
+  .arch-world { animation: none !important; }
+  .bgm-waves .wave-bar { animation: none !important; }
+  /* 換頁過場手機只淡入淡出，不整頁位移 */
+  html .pjax-out { animation: pjaxFadeMobile .22s ease forwards !important; }
+  html .pjax-in { animation: pjaxFadeMobileIn .3s ease backwards !important; }
+  /* 共享元素變形：快照不做 translateY，避免整頁跳一下 */
+  html.vt-morph::view-transition-new(root) {
+    animation: vtFadeInMobile .35s ease both !important;
+  }
+  ::view-transition-group(post-title-morph) { animation-duration: .4s; }
+  /* hero 揭示縮短距離與時間，減少 subpixel 抖動感 */
+  .anim-play .anim-line-inner { animation-duration: .55s; }
+  .anim-play .hero-fade-item { animation-duration: .5s; }
+  /* 圖片防 CLS：不超出容器、高度自動 */
+  img { max-width: 100%; height: auto; }
+}
+@keyframes pjaxFadeMobile { from { opacity: 1; } to { opacity: 0; } }
+@keyframes pjaxFadeMobileIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vtFadeInMobile { from { opacity: 0; } to { opacity: 1; } }

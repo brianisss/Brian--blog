@@ -99,7 +99,7 @@
     /* 保險巡檢：pjax 事件沒觸發時，新段落出現就自動 setup */
     setInterval(function () {
         if (document.querySelector('.sv-reveal:not(.sv-anim)')) setup();
-    }, 900);
+    }, 2500);
 })();
 
 /* 雙風格切換：蔚藍檔案 (ba) / 明日方舟原版配色 (arknights) */
@@ -194,7 +194,7 @@ function sweepPjaxGhosts() {
     var want = style === 'arknights' ? '方舟' : 'BA';
     if (btn && btn.textContent !== want) btn.textContent = want;
 }
-setInterval(sweepPjaxGhosts, 400);
+setInterval(sweepPjaxGhosts, 1000);
 document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGhosts, 750); });
 
 /* 架構圖：Three.js 等角插畫風（參考 Backend Atlas 的 toon shading + 描邊做法） */
@@ -289,7 +289,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         window.__archRenderer = renderer;
         var fb = el.querySelector('.arch-fallback');
         if (fb) fb.remove();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.matchMedia('(pointer: fine)').matches ? 2 : 1.5));
         renderer.setSize(W, H);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -464,9 +464,14 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         camera.zoom = 0.82;
         camera.updateProjectionMatrix();
         var clock = new THREE.Clock();
+        var archVisible = true;
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (es) { archVisible = es[0].isIntersecting; }).observe(el);
+        }
         (function animate() {
             if (!document.body.contains(el)) return;
             requestAnimationFrame(animate);
+            if (!archVisible || document.hidden) return; /* 離屏不渲染，省電防捲動搶幀 */
             var t = clock.getElapsedTime();
             if (!dragging && !hovering) { idle += 1; if (idle > 240) tRotY = Math.sin(t * 0.3) * 0.07; }
             rotY += (tRotY - rotY) * 0.07;
@@ -728,17 +733,20 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         var bar = document.createElement('div');
         bar.id = 'read-progress';
         document.body.appendChild(bar);
-        if (window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')) return;
+        /* main 是內層捲動容器，scroll(root) 追不到；JS 追 main 捲動 */
         var ticking = false;
+        function scroller() { return document.querySelector('main') || document.documentElement; }
         function update() {
             ticking = false;
-            var max = document.documentElement.scrollHeight - window.innerHeight;
-            var p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-            bar.style.transform = 'scaleX(' + p + ')';
+            var sc = scroller();
+            var max = sc.scrollHeight - sc.clientHeight;
+            var p = max > 0 ? Math.min(1, sc.scrollTop / max) : 0;
+            bar.style.transform = 'scaleX(' + Math.round(p * 1000) / 1000 + ')';
         }
-        window.addEventListener('scroll', function () {
+        document.addEventListener('scroll', function () {
             if (!ticking) { ticking = true; requestAnimationFrame(update); }
-        }, { passive: true });
+        }, { passive: true, capture: true });
+        document.addEventListener('pjax:complete', function () { setTimeout(update, 90); });
         update();
     })();
 
@@ -775,6 +783,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
 
     /* ---- 6. /server/ 數字滾動 + 數據點亮 ---- */
     function initStats() {
+        if (!pointerFine) return; /* 手機不做數字滾動/點亮位移，防抖動 */
         var stats = document.querySelectorAll('.sv-stats > div');
         if (!stats.length) return;
         stats.forEach(function (div) {
@@ -886,7 +895,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         }
     }
     function initServerNarrative() {
-        if (reduced || !document.querySelector('.server-page')) return;
+        if (reduced || !pointerFine || !document.querySelector('.server-page')) return; /* 手機不載 GSAP：捲動 transform 是抖動來源，內容預設可見 */
         ensureGsap().then(function (ok) {
             if (!ok || !document.querySelector('.server-page')) return;
             killGsap();
