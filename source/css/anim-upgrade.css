@@ -14,12 +14,20 @@
 html[data-style="arknights"] { --anim-accent: #ffee22; }
 
 /* ---------- 1. 模式切換圓形擴散（View Transitions） ---------- */
+/* 疊影主因：瀏覽器預設 ::view-transition-old/new(root) 是
+   mix-blend-mode: plus-lighter 的加法疊加，兩層重疊處會雙重曝光。
+   圓形揭示必須重置為 normal 且完全不透明：舊層靜止墊底、
+   新層以 clip-path 圓形不透明覆蓋，重疊區只看得到新畫面。 */
 html.vt-circle::view-transition-old(root) {
   animation: none;
+  mix-blend-mode: normal;
+  opacity: 1;
   z-index: 1;
 }
 html.vt-circle::view-transition-new(root) {
-  animation: vtCircleReveal .38s var(--anim-ease) both;
+  animation: vtCircleReveal var(--vt-dur, .38s) var(--anim-ease) both;
+  mix-blend-mode: normal;
+  opacity: 1;
   z-index: 2;
 }
 @keyframes vtCircleReveal {
@@ -618,4 +626,30 @@ body { will-change: auto; }
   /* 浮動鈕圖示尺寸配合 44px 圓鈕（BA 文字有 inline 12px 不受影響） */
   .bottom-btn a#to-top { font-size: 24px !important; }
   .bottom-btn a .tocBtnIconBar { left: 9px; }
+}
+
+/* ---------- 16. 手機恢復圓形擴散＋去疊影（2026-12-29） ----------
+   c30da28 為修疊影把手機切換改快速遮罩，使用者回報變直接跳。
+   本輪手機 BA↔方舟恢復圓形擴散（JS opts.circle，時長 .42s），
+   亮暗切換手機維持遮罩。疊影三來源逐項封死：
+   1. 快照層 plus-lighter 加法疊加 → 第 1 節已重置 normal＋不透明。
+   2. 全元素色彩漸變 .55s（style-transitioning/theme-changing）：
+      原本 html.vt-circle body * 的 specificity 壓不過
+      custom.styl 裡帶 :not(#schale-boot-screen) 的規則，
+      快照掀開後真實 DOM 還在漸變。下方用三個 :not(#…) 拉高
+      specificity 強制關閉；JS 端 apply() 在 vt-circle 期間
+      也不再加 style-transitioning，雙保險。
+   3. 兩模式版面高度不同造成跳動 → JS 凍結 main/aside
+      min-height 與捲動位置到動畫結束；方舟背景圖 idle 預載，
+      新快照不先空白再跳圖。 */
+html.vt-circle body *:not(#vt-kill-a):not(#vt-kill-b):not(#vt-kill-c),
+html.vt-circle body *:not(#vt-kill-a):not(#vt-kill-b):not(#vt-kill-c)::before,
+html.vt-circle body *:not(#vt-kill-a):not(#vt-kill-b):not(#vt-kill-c)::after {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.vt-circle::view-transition-old(root),
+  html.vt-circle::view-transition-new(root) {
+    animation: none !important;
+  }
 }

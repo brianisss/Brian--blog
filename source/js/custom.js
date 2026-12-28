@@ -105,8 +105,12 @@
 /* 雙風格切換：蔚藍檔案 (ba) / 明日方舟原版配色 (arknights) */
 window.StyleMode = (function () {
     function apply(style) {
-        document.documentElement.classList.add('style-transitioning');
-        setTimeout(function () { document.documentElement.classList.remove('style-transitioning'); }, 400);
+        /* 圓形擴散揭示期間不要再跑全元素色彩漸變（.55s），
+           否則快照掀開後真實 DOM 還在漸變，就是雙重曝光疊影 */
+        if (!document.documentElement.classList.contains('vt-circle')) {
+            document.documentElement.classList.add('style-transitioning');
+            setTimeout(function () { document.documentElement.classList.remove('style-transitioning'); }, 400);
+        }
         document.documentElement.setAttribute('data-style', style);
         var menuMap = { 'Home': '首頁', 'Archives': '文章', 'Server': '伺服器' };
         document.querySelectorAll('.navItemTitle').forEach(function (el) {
@@ -149,8 +153,9 @@ window.StyleMode = (function () {
     return {
         toggle: function () {
             var next = current() === 'arknights' ? 'ba' : 'arknights';
-            /* 圓形擴散揭示（View Transitions）；不支援或 reduced-motion 走原淡入 */
-            if (window.__vtCircle && window.__vtCircle(document.getElementById('style-mode'), function () { apply(next); })) {
+            /* 圓形擴散揭示（View Transitions，手機也走圓形，疊影已修）；
+               不支援時 __vtCircle 內部 fallback 快速遮罩，reduced-motion 走原淡入 */
+            if (window.__vtCircle && window.__vtCircle(document.getElementById('style-mode'), function () { apply(next); }, { circle: true })) {
                 return;
             }
             var fade = document.getElementById('style-fade');
@@ -559,12 +564,24 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
     }
 
     /* ---- 1. 圓形擴散揭示 ---- */
+    /* 方舟背景圖先預載：切換瞬間新快照才有圖，不會先空白再跳圖疊影 */
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(function () {
+            ['https://media.prts.wiki/thumb/6/63/%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png/800px-%E5%9C%BA%E6%99%AF_%E6%BE%84%E7%A9%BA.png',
+             'https://img.moegirl.org.cn/common/5/5e/Ak_bg_corridor.png'].forEach(function (src) {
+                var im = new Image(); im.src = src;
+            });
+        }, { timeout: 4000 });
+    }
     var vtBusy = false;
-    window.__vtCircle = function (btn, applyFn) {
+    window.__vtCircle = function (btn, applyFn, opts) {
         if (reduced || vtBusy) return false;
-        if (!pointerFine) {
-            /* 手機：圓形擴散會讓新舊版面重疊雙重曝光（字級不同疊影）。
-               改快速遮罩切換：120ms 蓋住、換、180ms 掀開，短而乾淨。 */
+        /* BA↔方舟（opts.circle）手機也走圓形擴散；亮暗切換手機維持快速遮罩不泛白。
+           不支援 View Transitions 時一律 fallback 遮罩（手機）或原淡入（桌面）。 */
+        var useCircle = vtOK && (pointerFine || (opts && opts.circle));
+        if (!useCircle) {
+            if (pointerFine) return false;
+            /* 手機快速遮罩切換：120ms 蓋住、換、180ms 掀開，短而乾淨。 */
             vtBusy = true;
             var fade = document.getElementById('style-fade');
             if (!fade) {
@@ -585,7 +602,6 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             }, 130);
             return true;
         }
-        if (!vtOK) return false;
         vtBusy = true;
         var x = window.innerWidth / 2, y = window.innerHeight / 2;
         if (btn) {
@@ -597,6 +613,18 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         root.style.setProperty('--vt-x', x + 'px');
         root.style.setProperty('--vt-y', y + 'px');
         root.style.setProperty('--vt-r', radius + 'px');
+        root.style.setProperty('--vt-dur', pointerFine ? '.38s' : '.42s');
+        /* 凍結版面：兩模式字級/aside 高度不同，切換瞬間版面跳動是疊影來源之一。
+           先鎖 main/aside 最小高度與捲動位置，動畫結束才放開。 */
+        var mainEl = document.querySelector('main');
+        var asideEl = document.querySelector('aside');
+        var freezeEls = [];
+        [mainEl, asideEl].forEach(function (el) {
+            if (!el) return;
+            freezeEls.push({ el: el, minHeight: el.style.minHeight });
+            el.style.minHeight = el.getBoundingClientRect().height + 'px';
+        });
+        var scrollTop = mainEl ? mainEl.scrollTop : 0;
         root.classList.add('vt-circle');
         var frozen = freezeCanvas();
         var cleaned = false;
@@ -605,12 +633,16 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             cleaned = true;
             vtBusy = false;
             root.classList.remove('vt-circle');
+            freezeEls.forEach(function (f) { f.el.style.minHeight = f.minHeight; });
             if (frozen) frozen.remove();
         }
         try {
-            var vt = document.startViewTransition(function () { applyFn(); });
+            var vt = document.startViewTransition(function () {
+                applyFn();
+                if (mainEl) mainEl.scrollTop = scrollTop;
+            });
             vt.finished.then(cleanup, cleanup);
-            setTimeout(cleanup, 700);
+            setTimeout(cleanup, 900);
         } catch (e) {
             cleanup();
             return false;
