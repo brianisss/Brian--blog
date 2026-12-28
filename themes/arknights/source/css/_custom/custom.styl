@@ -864,3 +864,75 @@ html[data-style=arknights] header #search-input
   &.show
     opacity 1
     transform translateY(0)
+
+/* 設計參考試作（2026-12-28）：landdding.com 抽三類規則，只套 BA 模式 /server/
+   顏色：中性灰階 + 單一強調色；字體：eyebrow→大標題收緊字距→一行灰副文→數據列；
+   留白：hero 與段落間距放大、副文收斂寬度、細分隔線分段 */
+html:not([data-style=arknights]) .server-page
+  .sv-kicker
+    color #2b8fff
+    letter-spacing 0.38em
+    margin-bottom 22px
+  .sv-hero
+    padding 72px 0 52px
+    margin-bottom 60px
+  .sv-title
+    font-size clamp(2.2rem, 6.5vw, 3.6rem)
+    line-height 1.22
+    letter-spacing -0.01em
+    margin-bottom 22px
+  .sv-sub
+    max-width 34em
+    font-size 1.02rem
+    margin-bottom 34px
+  .sv-addr
+    border-radius 999px
+    padding 6px 6px 6px 22px
+    button
+      border-radius 999px
+      padding 9px 20px
+      background #2b8fff
+      &:hover
+        background #1a76e0
+  .sv-stats
+    border-top 1px solid rgba(127, 140, 155, 0.3)
+    padding-top 30px
+    margin-top 48px
+    gap 20px 64px
+    strong
+      font-family 'JetBrains Mono', monospace
+      font-size 1.45rem
+      letter-spacing -0.02em
+    span
+      font-size 0.72rem
+      letter-spacing 0.22em
+  .sv-block
+    margin-bottom 64px
+  .sv-row
+    padding 24px 4px
+    transition background 0.25s ease
+    &:hover
+      background rgba(43, 143, 255, 0.045)
+    h3
+      font-family 'Noto Serif TC', serif
+      font-weight 900
+  .sv-steps li
+    padding 24px 4px
+  .arch-scene
+    border-radius 12px
+  .arch-list button
+    padding 15px 4px
+    transition background 0.25s ease
+    &:hover
+      background rgba(43, 143, 255, 0.045)
+
+@media (max-width 768px)
+  html:not([data-style=arknights]) .server-page
+    .sv-hero
+      padding 44px 0 36px
+      margin-bottom 44px
+    .sv-block
+      margin-bottom 48px
+    .sv-stats
+      gap 18px 36px
+      margin-top 36px
