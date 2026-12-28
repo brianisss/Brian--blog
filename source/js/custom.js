@@ -57,8 +57,14 @@
                         io.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.12 });
+            }, { threshold: 0.01, rootMargin: '0px 0px 12% 0px' });
             items.forEach(function (el) { io.observe(el); });
+            /* 保險：IO 沒觸發也不能讓內容一直隱藏 */
+            setTimeout(function () {
+                document.querySelectorAll('.sv-reveal.sv-anim:not(.sv-in)').forEach(function (el) {
+                    el.classList.add('sv-in');
+                });
+            }, 3500);
         } else {
             items.forEach(function (el) { el.classList.add('sv-in'); });
         }
@@ -90,6 +96,10 @@
         setup();
     }
     document.addEventListener('pjax:success', setup);
+    /* 保險巡檢：pjax 事件沒觸發時，新段落出現就自動 setup */
+    setInterval(function () {
+        if (document.querySelector('.sv-reveal:not(.sv-anim)')) setup();
+    }, 900);
 })();
 
 /* 雙風格切換：蔚藍檔案 (ba) / 明日方舟原版配色 (arknights) */
@@ -228,17 +238,55 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         sp.scale.set(2.35, 0.73, 1);
         return sp;
     }
+    var threePromise = null;
+    function ensureThree() {
+        if (typeof THREE !== 'undefined') return Promise.resolve(true);
+        if (threePromise) return threePromise;
+        /* PJAX 換頁插入的 <script> 不會執行，THREE 必須自己載 */
+        threePromise = new Promise(function (resolve) {
+            var s = document.createElement('script');
+            s.src = '/js/vendor/three.min.js?v=20261228c';
+            s.onload = function () { resolve(typeof THREE !== 'undefined'); };
+            s.onerror = function () { threePromise = null; resolve(false); };
+            document.head.appendChild(s);
+        });
+        return threePromise;
+    }
+    function showFallback(el) {
+        if (el.querySelector('.arch-fallback')) return;
+        var fb = document.createElement('div');
+        fb.className = 'arch-intro arch-fallback show';
+        fb.innerHTML = '<strong>3D 架構圖載入失敗</strong><span>右側清單仍可點選看各元件介紹</span>';
+        el.appendChild(fb);
+    }
     function init() {
         var el = document.getElementById('arch-scene');
-        if (!el || el.dataset.archInit || typeof THREE === 'undefined') return;
-        el.dataset.archInit = '1';
+        if (!el || el.dataset.archInit) return;
+        if (typeof THREE === 'undefined') {
+            ensureThree().then(function (ok) {
+                if (ok) { try { init(); } catch (e) { showFallback(el); } }
+                else showFallback(el);
+            });
+            return;
+        }
         el.style.position = 'relative';
         var intro = document.createElement('div');
         intro.className = 'arch-intro';
         intro.innerHTML = '<strong>點任一元件看介紹</strong><span>也可以拖曳旋轉場景</span>';
         el.appendChild(intro);
         var W = el.clientWidth || 560, H = 460;
-        var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        var renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        } catch (e) {
+            intro.remove();
+            showFallback(el);
+            return;
+        }
+        el.dataset.archInit = '1';
+        window.__archRenderer = renderer;
+        var fb = el.querySelector('.arch-fallback');
+        if (fb) fb.remove();
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(W, H);
         renderer.shadowMap.enabled = true;
@@ -445,7 +493,26 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         })();
     }
     try { init(); } catch (e) { /* WebGL 不可用時不要中斷後續腳本 */ }
-    document.addEventListener('pjax:complete', function () { setTimeout(function () { try { init(); } catch (e) {} }, 80); });
+    document.addEventListener('pjax:send', function () {
+        /* 離頁釋放 WebGL context，避免多次進出後 context 耗盡導致場景空白 */
+        var r = window.__archRenderer;
+        if (r) {
+            window.__archRenderer = null;
+            try { r.dispose(); if (r.forceContextLoss) r.forceContextLoss(); } catch (e) {}
+        }
+    });
+    document.addEventListener('pjax:complete', function () {
+        [80, 600, 1600].forEach(function (ms) {
+            setTimeout(function () { try { init(); } catch (e) {} }, ms);
+        });
+    });
+    /* 保險巡檢：pjax 事件沒觸發時，場景出現就自動初始化 */
+    setInterval(function () {
+        var el = document.getElementById('arch-scene');
+        if (el && !el.dataset.archInit && !el.querySelector('canvas') && !el.querySelector('.arch-fallback')) {
+            try { init(); } catch (e) {}
+        }
+    }, 900);
 })();
 
 /* ============================================================
@@ -816,7 +883,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                 gsap.fromTo(row,
                     { opacity: 0.25, x: desktop ? 36 : 0, y: desktop ? 0 : 18 },
                     {
-                        opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power3.out',
+                        opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power3.out', clearProps: 'opacity,transform',
                         scrollTrigger: { trigger: row, start: 'top 88%' }
                     });
             });
@@ -837,7 +904,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                     });
                     tl.fromTo(archScene,
                         { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)', scale: 0.96 },
-                        { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', scale: 1, ease: 'power2.out', duration: 1 })
+                        { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', scale: 1, ease: 'power2.out', duration: 1, clearProps: 'clipPath,scale' })
                       .fromTo('.arch-list button',
                         { opacity: 0.2, x: 44 },
                         { opacity: 1, x: 0, stagger: 0.16, ease: 'power2.out', duration: 0.8 }, '-=0.45');
@@ -845,9 +912,17 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
                     gsap.fromTo(archScene,
                         { opacity: 0.3, y: 26 },
                         {
-                            opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
+                            opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'opacity,transform',
                             scrollTrigger: { trigger: archScene, start: 'top 86%' }
                         });
+                    /* 保險：ScrollTrigger 沒觸發也不能讓架構圖停在半透明 */
+                    setTimeout(function () {
+                        if (archScene.isConnected) {
+                            archScene.style.removeProperty('opacity');
+                            archScene.style.removeProperty('transform');
+                            archScene.style.removeProperty('clip-path');
+                        }
+                    }, 4000);
                 }
             }
             if (window.ScrollTrigger) ScrollTrigger.refresh();
@@ -856,4 +931,12 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
     initServerNarrative();
     document.addEventListener('pjax:send', killGsap);
     document.addEventListener('pjax:complete', function () { setTimeout(initServerNarrative, 120); });
+    /* 保險巡檢：pjax 事件沒觸發時，/server/ 出現就初始化（同一 DOM 只跑一次） */
+    setInterval(function () {
+        var page = document.querySelector('.server-page');
+        if (page && !page.dataset.gsapInit) {
+            page.dataset.gsapInit = '1';
+            initServerNarrative();
+        }
+    }, 900);
 })();

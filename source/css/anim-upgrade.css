@@ -236,6 +236,15 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
+/* ---------- 10b. 架構圖/段落揭示保險：內容預設可見 ---------- */
+/* sv-reveal 初始 opacity:0 若 IO 沒觸發，3.5 秒後強制顯示 */
+.server-page .sv-reveal.sv-anim:not(.sv-in) {
+  animation: svRevealSafety .6s ease 3.5s forwards;
+}
+@keyframes svRevealSafety {
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* ---------- 11. reduced-motion：全部關閉，補齊舊缺口 ---------- */
 @media (prefers-reduced-motion: reduce) {
   html .pjax-out, html .pjax-in,
@@ -252,6 +261,13 @@ html.lenis, html.lenis body { height: auto; }
   .arch-list:hover button:not(:hover) {
     filter: none;
     opacity: 1;
+  }
+  .server-page .sv-reveal,
+  .server-page .sv-reveal.sv-anim {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
   html { scroll-behavior: auto !important; }
 }
