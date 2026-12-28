@@ -122,8 +122,18 @@ script.
     } else {
       setBackground(currentIndex);
     }
-    preloadSet(currentIndex);
-    keepCurrentAndNextPreloaded();
+    /* 只預載目前模式用到的那張背景；下一組等 idle 再載，不跟首屏搶頻寬 */
+    (function () {
+      var dark = false;
+      try {
+        dark = window.localStorage.getItem('theme-mode') === 'dark' ||
+          (!window.localStorage.getItem('theme-mode') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      } catch (e) {}
+      var sel = backgroundSets[currentIndex];
+      preloadImage(dark ? sel.dark : sel.light);
+      var idle = window.requestIdleCallback || function (f) { setTimeout(f, 2500); };
+      idle(function () { keepCurrentAndNextPreloaded(); });
+    })();
   })();
 
 style.
@@ -138,12 +148,14 @@ style.
   @keyframes schaleBootBar{from{width:0}to{width:100%}}
   @keyframes bootFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 link(rel="preload", as="font", crossorigin="anonymous", href=url_for('font/JetBrainsMono-Regular.woff2'))
+link(rel="preconnect", href="https://fonts.googleapis.com")
+link(rel="preconnect", href="https://fonts.gstatic.com", crossorigin="anonymous")
 link(rel="stylesheet", href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Nunito:wght@400;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap")
 script.
   try{document.documentElement.setAttribute("data-style",localStorage.getItem("schale-style")||"ba")}catch(e){}
 link(rel="stylesheet", href=url_for("css/arknights.css") + "?v=20261228a")
 link#ark-original-css(rel="stylesheet", href=url_for("css/arknights-original.css") + "?v=1.15.0b")
-link(rel="stylesheet", href=url_for("css/anim-upgrade.css") + "?v=20261228c")
+link(rel="stylesheet", href=url_for("css/anim-upgrade.css") + "?v=20261228d")
 script.
   document.getElementById("ark-original-css").disabled=document.documentElement.getAttribute("data-style")!=="arknights";
 style.
@@ -178,8 +190,6 @@ if theme.gitalk && theme.gitalk.enable === true
 if theme.artalk && theme.artalk.enable === true
   link(type="text/css" rel="stylesheet" href="//unpkg.com/artalk@2.8.4/dist/Artalk.css")
   script(async src="//unpkg.com/artalk@2.8.4/dist/Artalk.js")
-if theme.mermaid && theme.mermaid.enable === true && theme.mermaid.version
-  script(src= "//unpkg.com/mermaid@" + theme.mermaid.version + "/dist/mermaid.min.js")
 if theme.mathjax && theme.mathjax.enable === true
   script(src="//cdnjs.cloudflare.com/ajax/libs/mathjax/" + theme.mathjax.version + "/MathJax.js")
   script
@@ -201,9 +211,6 @@ if theme.mathjax && theme.mathjax.enable === true
     |    displayMath: [["\\[", "\\]"]]
     |  }
     |});
-link(type="text/css" rel="stylesheet" href="//unpkg.com/lightgallery@2.7.1/css/lightgallery.css")
-link(type="text/css" rel="stylesheet" href="//unpkg.com/lightgallery@2.7.1/css/lg-zoom.css")
-link(type="text/css" rel="stylesheet" href="//unpkg.com/lightgallery@2.7.1/css/lg-thumbnail.css")
 link(type="text/css" rel="stylesheet" href=url_for("/lib/fontawesome/css/all.min.css"))
 
 

@@ -263,6 +263,8 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         var el = document.getElementById('arch-scene');
         if (!el || el.dataset.archInit) return;
         if (typeof THREE === 'undefined') {
+            var r0 = el.getBoundingClientRect();
+            if (r0.bottom < -800 || r0.top > window.innerHeight + 800) return; /* 接近架構圖才載 three 590KB，巡檢會重試 */
             ensureThree().then(function (ok) {
                 if (ok) { try { init(); } catch (e) { showFallback(el); } }
                 else showFallback(el);
@@ -510,6 +512,8 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
     setInterval(function () {
         var el = document.getElementById('arch-scene');
         if (el && !el.dataset.archInit && !el.querySelector('canvas') && !el.querySelector('.arch-fallback')) {
+            var r = el.getBoundingClientRect();
+            if (r.bottom < -800 || r.top > window.innerHeight + 800) return; /* 接近才載 three */
             try { init(); } catch (e) {}
         }
     }, 900);
@@ -526,6 +530,13 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
     var pointerFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var vtOK = typeof document.startViewTransition === 'function';
     var root = document.documentElement;
+    if (!pointerFine) {
+        var cc = document.getElementById('cursor-container');
+        if (cc) cc.remove();
+        var dust = document.getElementById('canvas-dust');
+        if (dust) dust.style.display = 'none';
+        if (window.canvasDusts) canvasDusts.stop();
+    }
 
     /* ---- 3D canvas 快照凍結：避免 View Transitions 截出黑畫面 ---- */
     function freezeCanvas() {
@@ -596,6 +607,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
     }
     function showCurtain(name) {
         if (reduced) return;
+        root.classList.add('nav-curtaining');
         var c = ensureCurtain();
         c.querySelector('.curtain-name').textContent = name || 'SCHALE';
         c.classList.add('on');
@@ -604,6 +616,7 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
         curtainTimer = setTimeout(hideCurtain, 2600); /* 保險：永遠掀得開 */
     }
     function hideCurtain() {
+        root.classList.remove('nav-curtaining');
         if (!curtain) return;
         clearTimeout(curtainTimer);
         curtain.classList.remove('on');
@@ -700,13 +713,13 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             link.href = href;
             document.head.appendChild(link);
         }
+        if (!pointerFine) return; /* 手機不預載：跟點擊導航搶頻寬又耗流量 */
+        var hoverTimer = null;
         document.addEventListener('mouseover', function (e) {
             var a = e.target.closest && e.target.closest('a[href]');
-            if (a) preload(a);
-        }, { passive: true });
-        document.addEventListener('touchstart', function (e) {
-            var a = e.target.closest && e.target.closest('a[href]');
-            if (a) preload(a);
+            if (!a) return;
+            clearTimeout(hoverTimer);
+            hoverTimer = setTimeout(function () { preload(a); }, 65);
         }, { passive: true });
     })();
 
@@ -750,9 +763,9 @@ document.addEventListener('pjax:complete', function () { setTimeout(sweepPjaxGho
             targets.push(el);
         });
         targets.forEach(function (el) {
+            if (el.dataset.heroPlayed) return; /* 同元素只播一次，避免每次換頁重播閃爍 */
+            el.dataset.heroPlayed = '1';
             el.style.setProperty('--hero-delay', delay + 'ms');
-            el.classList.remove('anim-play');
-            void el.offsetWidth;
             el.classList.add('anim-play');
         });
     }

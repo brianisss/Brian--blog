@@ -158,14 +158,12 @@ html[data-style="arknights"] #read-progress {
   }
   @keyframes cardReveal {
     from {
-      opacity: .25;
-      transform: translateY(34px);
-      clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 100%);
+      opacity: .55;
+      transform: translateY(22px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
     }
   }
   .server-entry {
@@ -270,4 +268,30 @@ html.lenis, html.lenis body { height: auto; }
     transition: none !important;
   }
   html { scroll-behavior: auto !important; }
+}
+
+/* ---------- 12. 防閃爍/白點修復（2026-12-28 使用者回報） ---------- */
+/* 點擊不要出現系統 tap 高亮白框 */
+* { -webkit-tap-highlight-color: transparent; }
+/* 全程底色一致：View Transitions 快照邊緣/過捲不露白 */
+html { background-color: #0d1217; color-scheme: dark; }
+html[theme-mode="light"] { background-color: #eef2f6; color-scheme: light; }
+::view-transition { background-color: #0d1217; }
+html[theme-mode="light"]::view-transition { background-color: #eef2f6; }
+/* 同一時間只跑一套過場：VT 快照揭示時，關掉全元素色彩漸變（閃爍主因） */
+html.vt-circle body *, html.vt-morph body * {
+  transition: none !important;
+}
+html.vt-morph .pjax-in, html.vt-morph .pjax-out { animation: none !important; }
+/* 幕布蓋住時，內容不要同時淡入淡出（雙重過場閃爍） */
+html.nav-curtaining .pjax-in, html.nav-curtaining .pjax-out { animation: none !important; }
+/* 觸控裝置：自訂游標圈會停在點擊處變白點，整組拿掉 */
+@media (hover: none), (pointer: coarse) {
+  #cursor-container { display: none !important; }
+  #canvas-dust { display: none !important; }
+}
+#cursor-effect { opacity: 0; }
+/* 手機關掉捲動驅動卡片揭示：opacity 起始態在換頁/捲動時閃爍且重繪貴 */
+@media (hover: none), (pointer: coarse) {
+  .recent-post, .server-entry { animation: none !important; }
 }

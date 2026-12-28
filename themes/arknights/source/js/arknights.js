@@ -698,10 +698,12 @@ class ColorMode {
         const nextTheme = this.dark ? 'light' : 'dark';
         /* 圓形擴散揭示（2026-12-28 動畫升級）；不支援時走下方原背景淡入 */
         if (window.__vtCircle && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            if (this.dark && typeof window.advanceBackgroundSet === 'function') {
-                try { await window.advanceBackgroundSet(); } catch (e) { }
-            }
+            const wasDark = this.dark;
             const ok = window.__vtCircle(this.btn, () => {
+                /* 背景組切換放進快照揭示內，揭示前先換會閃一下新背景 */
+                if (wasDark && typeof window.advanceBackgroundSet === 'function') {
+                    window.advanceBackgroundSet().catch(() => { });
+                }
                 this.html.classList.add('theme-changing');
                 this.html.setAttribute('theme-mode', nextTheme);
                 this.dark = nextTheme === 'dark';
@@ -927,7 +929,7 @@ class Cursor {
                 this.fadeIng = false;
                 this.effecter.transition = '';
                 this.effecter.transform = 'translate(-50%, -50%) scale(0)';
-                this.effecter.opacity = '1';
+                this.effecter.opacity = '0';
             }, 500);
         }
     };
@@ -958,7 +960,7 @@ class Cursor {
         this.outer.top = '-100%';
         this.effecter = getElement('#cursor-effect', node).style;
         this.effecter.transform = 'translate(-50%, -50%) scale(0)';
-        this.effecter.opacity = '1';
+        this.effecter.opacity = '0';
         window.addEventListener('mousemove', this.reset, { passive: true });
         window.addEventListener('click', this.Aeffect, { passive: true });
         this.pushHolder();
@@ -966,7 +968,7 @@ class Cursor {
         observer.observe(document, { childList: true, subtree: true });
     }
 }
-new Cursor();
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) new Cursor();
 class Header {
     header = getElement('header');
     button = getElement('.navBtnIcon');

@@ -1,4 +1,4 @@
-script(defer src=url_for("js/arknights.js") + "?v=20261228b")
+script(defer src=url_for("js/arknights.js") + "?v=20261228d")
 
 if searchConfig !== null
   script(defer src=url_for("js/search.js"))
@@ -13,10 +13,18 @@ if theme.gitalk && theme.gitalk.enable === true
   script(async src=url_for("js/gitalk.js"))
 
 if theme.mermaid && theme.mermaid.enable === true && theme.mermaid.version
-  script(defer type='module').
-    import mermaid from '#{"//unpkg.com/mermaid@" + theme.mermaid.version + "/dist/mermaid.esm.min.mjs"}';
-    window.mermaid = mermaid;
-    code.paintMermaid();
+  script.
+    /* mermaid 只在頁面真的有圖表時才載（原本每頁載兩份共近 800KB） */
+    window.__ensureMermaid = function () {
+      if (window.mermaid) { if (window.code) code.paintMermaid(); return; }
+      if (!document.querySelector('.mermaid, pre code.language-mermaid, .language-mermaid')) return;
+      import('#{"//unpkg.com/mermaid@" + theme.mermaid.version + "/dist/mermaid.esm.min.mjs"}').then(function (m) {
+        window.mermaid = m.default;
+        if (window.code) code.paintMermaid();
+      }).catch(function () {});
+    };
+    document.addEventListener('DOMContentLoaded', window.__ensureMermaid);
+    document.addEventListener('pjax:complete', window.__ensureMermaid);
 
 if theme.waline && theme.waline.enable === true
   script(async type='module').
@@ -45,11 +53,34 @@ if theme.mathjax && theme.mathjax.enable === true
       }
     });
 
-script(async src="//unpkg.com/lightgallery@2.7.1/lightgallery.min.js")
-script(async src="//unpkg.com/lightgallery@2.7.1/plugins/zoom/lg-zoom.min.js")
-script(async src="//unpkg.com/lightgallery@2.7.1/plugins/thumbnail/lg-thumbnail.min.js")
 script(async src=url_for("/lib/encrypt/hbe.js"))
-include ./pjax.pug
+script.
+  /* lightgallery 只在有 #post-bg 的文章頁按需載入（原本每頁載 3 CSS + 3 JS） */
+  window.__ensureLightGallery = function (cb) {
+    if (window.lightGallery) { cb(); return; }
+    if (window.__lgLoading) { window.__lgLoading.push(cb); return; }
+    window.__lgLoading = [cb];
+    ['//unpkg.com/lightgallery@2.7.1/css/lightgallery.css',
+     '//unpkg.com/lightgallery@2.7.1/css/lg-zoom.css',
+     '//unpkg.com/lightgallery@2.7.1/css/lg-thumbnail.css'].forEach(function (href) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href;
+      document.head.appendChild(l);
+    });
+    var srcs = ['//unpkg.com/lightgallery@2.7.1/lightgallery.min.js',
+      '//unpkg.com/lightgallery@2.7.1/plugins/zoom/lg-zoom.min.js',
+      '//unpkg.com/lightgallery@2.7.1/plugins/thumbnail/lg-thumbnail.min.js'];
+    (function next(i) {
+      if (i >= srcs.length) {
+        var q = window.__lgLoading; window.__lgLoading = null;
+        q.forEach(function (f) { f(); });
+        return;
+      }
+      var s = document.createElement('script'); s.src = srcs[i];
+      s.onload = function () { next(i + 1); };
+      s.onerror = function () { next(i + 1); };
+      document.head.appendChild(s);
+    })(0);
+  };
 script.pjax-js reset= () => {
   if theme.valine && theme.valine.enable === true
     |new Valine({
@@ -147,9 +178,11 @@ script.pjax-js reset= () => {
     |MathJax.Hub.Queue(["Typeset", MathJax.Hub]);
   | document.querySelector('.lg-container')?.remove()
   | const postBg = document.querySelector('#post-bg');
-  | if (postBg) lightGallery(postBg, {
-  |   plugins: [lgZoom,lgThumbnail],
-  |   selector: '.item-img'})}
+  | if (postBg && window.__ensureLightGallery) window.__ensureLightGallery(function () {
+  |   if (window.lightGallery && postBg.isConnected) lightGallery(postBg, {
+  |     plugins: [lgZoom,lgThumbnail],
+  |     selector: '.item-img'});
+  | })}
 
 script window.addEventListener("load",() => {
   if pjax

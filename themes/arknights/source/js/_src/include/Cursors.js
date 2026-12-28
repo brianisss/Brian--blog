@@ -107,4 +107,4 @@ class Cursor {
         observer.observe(document, { childList: true, subtree: true });
     }
 }
-new Cursor();
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) new Cursor();
