@@ -1,4 +1,4 @@
-script(defer src=url_for("js/arknights.js"))
+script(defer src=url_for("js/arknights.js") + "?v=20261228b")
 
 if searchConfig !== null
   script(defer src=url_for("js/search.js"))
@@ -156,7 +156,7 @@ script window.addEventListener("load",() => {
     |pjax = new Pjax({
     |  cacheBust: false,
     |  selectors: ['title','article','#aside-block','.pjax-js','data-pjax','.vercount','meta[name=page-config]'],
-    |  switches: {'article': Pjax.switches.sideBySide},
+    |  switches: {'article': window.__articleSwitch || Pjax.switches.sideBySide},
     |  switchesOptions: {
     |    'article': {
     |      classNames: {

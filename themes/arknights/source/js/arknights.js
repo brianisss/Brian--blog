@@ -696,6 +696,30 @@ class ColorMode {
         this.btn.style.pointerEvents = 'none';
         const previousTheme = this.dark ? 'dark' : 'light';
         const nextTheme = this.dark ? 'light' : 'dark';
+        /* 圓形擴散揭示（2026-12-28 動畫升級）；不支援時走下方原背景淡入 */
+        if (window.__vtCircle && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (this.dark && typeof window.advanceBackgroundSet === 'function') {
+                try { await window.advanceBackgroundSet(); } catch (e) { }
+            }
+            const ok = window.__vtCircle(this.btn, () => {
+                this.html.classList.add('theme-changing');
+                this.html.setAttribute('theme-mode', nextTheme);
+                this.dark = nextTheme === 'dark';
+                window.localStorage['theme-mode'] = nextTheme;
+                if (canvasDusts) canvasDusts.stop();
+                code.resetMermaid();
+                this.syncGiscusTheme();
+            });
+            if (ok) {
+                window.setTimeout(() => {
+                    this.html.classList.remove('theme-changing');
+                    if (canvasDusts) canvasDusts.play();
+                    this.btn.style.pointerEvents = '';
+                    this.inChanging = false;
+                }, 760);
+                return;
+            }
+        }
         const background = document.createElement('div');
         background.className = 'theme-background-transition';
         const currentStyles = getComputedStyle(this.html);

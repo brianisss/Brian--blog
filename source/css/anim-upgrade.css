@@ -1,0 +1,257 @@
+/* ============================================================
+   動畫過場升級（2026-12-28）
+   圓形擴散切換 / 共享元素變形 / 幕布換頁 / 捲動驅動 /
+   聚光燈卡片 / 彈簧緩動 / 景深焦點 / 幾何遮罩揭示
+   守則：內容預設可見、動畫只做增強；BA 專屬效果限定
+   html:not([data-style=arknights])，方舟模式只吃通用升級。
+   ============================================================ */
+
+:root {
+  --anim-ease: cubic-bezier(.22, 1, .36, 1);
+  --anim-spring: linear(0, .35 12%, .72 24%, .94 38%, 1.04 52%, 1.01 68%, 1);
+  --anim-accent: #2b8fff;
+}
+html[data-style="arknights"] { --anim-accent: #ffee22; }
+
+/* ---------- 1. 模式切換圓形擴散（View Transitions） ---------- */
+html.vt-circle::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+html.vt-circle::view-transition-new(root) {
+  animation: vtCircleReveal .68s var(--anim-ease) both;
+  z-index: 2;
+}
+@keyframes vtCircleReveal {
+  from { clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%)); }
+  to   { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%)); }
+}
+
+/* ---------- 2. PJAX 共享元素變形 ---------- */
+::view-transition-group(post-title-morph) {
+  animation-duration: .58s;
+  animation-timing-function: var(--anim-ease);
+}
+::view-transition-old(post-title-morph),
+::view-transition-new(post-title-morph) {
+  animation-duration: .58s;
+  mix-blend-mode: normal;
+}
+html.vt-morph::view-transition-old(root) { animation: vtFadeOut .4s ease both; }
+html.vt-morph::view-transition-new(root) { animation: vtFadeIn .55s var(--anim-ease) both; }
+@keyframes vtFadeOut { to { opacity: 0; } }
+@keyframes vtFadeIn { from { opacity: 0; transform: translateY(16px); } }
+
+/* ---------- 3. 換頁幕布（curtain wipe，斜切幾何邊） ---------- */
+#nav-curtain {
+  position: fixed;
+  inset: -4vh 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform: translateY(104%);
+  visibility: hidden;
+  background: linear-gradient(160deg, #0d2c52 0%, #0a1f3d 55%, #071426 100%);
+  clip-path: polygon(0 3.5vh, 100% 0, 100% calc(100% - 3.5vh), 0 100%);
+  transition: transform .34s var(--anim-ease), visibility 0s .78s;
+}
+html[data-style="arknights"] #nav-curtain {
+  background: linear-gradient(160deg, #1a1a1c 0%, #101012 60%, #0a0a0b 100%);
+}
+#nav-curtain.on {
+  transform: translateY(0);
+  visibility: visible;
+  transition: transform .34s var(--anim-ease), visibility 0s;
+}
+#nav-curtain .curtain-inner { text-align: center; color: #eaf4ff; }
+html[data-style="arknights"] #nav-curtain .curtain-inner { color: #f4f5f6; }
+#nav-curtain .curtain-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .68rem;
+  letter-spacing: .5em;
+  margin-right: -.5em;
+  color: #86cdff;
+}
+html[data-style="arknights"] #nav-curtain .curtain-kicker { color: #ffee22; }
+#nav-curtain .curtain-name {
+  margin-top: 10px;
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 900;
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  letter-spacing: .18em;
+  margin-right: -.18em;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .3s ease .08s, transform .38s var(--anim-ease) .08s;
+}
+#nav-curtain.on .curtain-name { opacity: 1; transform: translateY(0); }
+#nav-curtain .curtain-line {
+  width: 72px;
+  height: 2px;
+  margin: 18px auto 0;
+  background: var(--anim-accent);
+  transform: scaleX(0);
+  transition: transform .42s var(--anim-ease) .12s;
+}
+#nav-curtain.on .curtain-line { transform: scaleX(1); }
+
+/* ---------- 4. 閱讀進度條（CSS 捲動驅動，JS fallback） ---------- */
+#read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9980;
+  background: linear-gradient(90deg, #2b8fff, #86cdff);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+html[data-style="arknights"] #read-progress {
+  background: linear-gradient(90deg, #ffee22, #22bbff);
+}
+@supports (animation-timeline: scroll()) {
+  #read-progress {
+    animation: readProgress linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes readProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* ---------- 5. Hero 逐行遮罩升起 ---------- */
+.anim-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .08em;
+  margin-bottom: -.08em;
+}
+.anim-line-inner {
+  display: block;
+  transform: translateY(0);
+}
+.anim-play .anim-line-inner {
+  animation: lineRise .85s var(--anim-ease) both;
+  animation-delay: calc(var(--line-i, 0) * 110ms + var(--hero-delay, 0ms));
+}
+@keyframes lineRise {
+  from { transform: translateY(112%); }
+  to { transform: translateY(0); }
+}
+.anim-play .hero-fade-item {
+  animation: heroFade .8s var(--anim-ease) both;
+  animation-delay: calc(var(--hero-delay, 0ms) + 260ms);
+}
+@keyframes heroFade {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 6. 卡片進視口揭示（捲動驅動 + 幾何遮罩） ---------- */
+@supports (animation-timeline: view()) {
+  .recent-post {
+    animation: cardReveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+  @keyframes cardReveal {
+    from {
+      opacity: .25;
+      transform: translateY(34px);
+      clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+  }
+  .server-entry {
+    animation: entryReveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  @keyframes entryReveal {
+    from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+    to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  }
+}
+
+/* ---------- 7. 聚光燈卡片 + 景深焦點（桌面限定） ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .recent-post, .server-entry {
+    position: relative;
+  }
+  .recent-post::before, .server-entry::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .35s ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(43, 143, 255, .14), rgba(43, 143, 255, 0) 62%);
+  }
+  html[data-style="arknights"] .recent-post::before,
+  html[data-style="arknights"] .server-entry::before {
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 238, 34, .12), rgba(255, 238, 34, 0) 62%);
+  }
+  .recent-post:hover::before, .server-entry:hover::before { opacity: 1; }
+  .recent-post, .server-entry {
+    transition: transform .45s var(--anim-ease), filter .45s ease, opacity .45s ease;
+  }
+  .posts:hover .recent-post:not(:hover) {
+    filter: blur(1.6px) grayscale(.45);
+    opacity: .72;
+  }
+  .arch-list:hover button:not(:hover) {
+    filter: blur(1.2px) grayscale(.4);
+    opacity: .7;
+  }
+  .arch-list button { transition: filter .4s ease, opacity .4s ease, background .25s ease; }
+}
+
+/* ---------- 8. 彈簧緩動微反饋 ---------- */
+.bottom-btn a, .sv-addr button, .server-entry-btn, #paginator a {
+  transition: transform .42s var(--anim-spring), background-color .25s ease, color .25s ease;
+}
+.bottom-btn a:active, .sv-addr button:active { transform: scale(.9); }
+@media (hover: hover) and (pointer: fine) {
+  .bottom-btn a:hover { transform: translateY(-3px) scale(1.06); }
+  .sv-addr button:hover { transform: translateY(-1px) scale(1.03); }
+}
+
+/* ---------- 9. /server/ 數據列點亮（GSAP 或 IO 觸發） ---------- */
+.sv-stats > div { transition: opacity .5s ease, transform .5s var(--anim-ease); }
+.sv-stats > div.stat-dim { opacity: .35; transform: translateY(6px); }
+.sv-stats > div.stat-lit { opacity: 1; transform: translateY(0); }
+.sv-stats strong { font-variant-numeric: tabular-nums; }
+
+/* ---------- 10. Lenis 平滑捲動配合 ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ---------- 11. reduced-motion：全部關閉，補齊舊缺口 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html .pjax-out, html .pjax-in,
+  .recent-post, .server-entry,
+  .anim-play .anim-line-inner,
+  .anim-play .hero-fade-item {
+    animation: none !important;
+  }
+  #nav-curtain, #style-fade, .theme-background-transition {
+    transition: none !important;
+  }
+  #read-progress { display: none; }
+  .posts:hover .recent-post:not(:hover),
+  .arch-list:hover button:not(:hover) {
+    filter: none;
+    opacity: 1;
+  }
+  html { scroll-behavior: auto !important; }
+}
